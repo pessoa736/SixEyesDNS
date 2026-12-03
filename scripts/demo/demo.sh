@@ -8,8 +8,13 @@ cd "$ROOT_DIR"
 PYTHON_BIN="${PYTHON_BIN:-python}"
 MODEL_DIR="${MODEL_DIR:-results/autoencoder-hybrid}"
 REPLAY_LOG="${REPLAY_LOG:-scripts/demo/replay-example.txt}"
-if [[ "$PYTHON_BIN" == "python" && -x "$ROOT_DIR/.venv-amd/bin/python" ]]; then
-    PYTHON_BIN="$ROOT_DIR/.venv-amd/bin/python"
+if [[ "$PYTHON_BIN" == "python" ]]; then
+    for candidate in "$ROOT_DIR/.venv-amd/bin/python" "$ROOT_DIR/venv/bin/python"; do
+        if [[ -x "$candidate" ]]; then
+            PYTHON_BIN="$candidate"
+            break
+        fi
+    done
 fi
 
 if [[ ! -f "$MODEL_DIR/model.pt" ]]; then
