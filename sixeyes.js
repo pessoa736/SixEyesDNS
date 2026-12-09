@@ -203,11 +203,17 @@
     return null;
   }
 
-  // Zona aproximada: as duas últimas etiquetas. Serve para contar quantos
-  // subdomínios únicos suspeitos caem sob o mesmo pai, o padrão de um túnel.
+  // Zona aproximada: as duas últimas etiquetas, ou três sob um segundo nível
+  // comum de TLD de país (ufrn.br fica ufrn.br; loja.com.br fica loja.com.br).
+  // Serve para contar quantos subdomínios únicos suspeitos caem sob o mesmo pai,
+  // o padrão de um túnel. É uma aproximação, não a Public Suffix List.
+  const SECOND_LEVEL = new Set(["com", "net", "org", "gov", "edu", "co", "ac", "mil", "nom", "blog"]);
   function zoneOf(name) {
     const labels = name.split(".");
-    return labels.length <= 2 ? name : labels.slice(-2).join(".");
+    if (labels.length <= 2) return name;
+    const tld = labels[labels.length - 1];
+    const take = tld.length === 2 && SECOND_LEVEL.has(labels[labels.length - 2]) ? 3 : 2;
+    return labels.length <= take ? name : labels.slice(-take).join(".");
   }
 
   function readLog(text) {
