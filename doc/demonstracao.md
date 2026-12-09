@@ -1,8 +1,26 @@
-# Demonstração: Gradio, Space e replay
+# Demonstração: página estática, Gradio e replay
 
 A demonstração é um extra da entrega: a avaliação do trabalho é feita pelo texto
-e pelas métricas (veja o [README](../README.md)). A interface existe para mostrar
-o modelo funcionando, na sala ou no navegador.
+e pelas métricas, no [README](../README.md). A interface existe para mostrar o
+modelo funcionando, na sala ou no navegador.
+
+## Página estática no GitHub Pages
+
+<https://pessoa736.github.io/SixEyesDNS/> roda o CharAE v2 e o v3 no navegador,
+sem servidor: `python -m source.export_web` grava os pesos em `web/models/*.json`
+e `web/sixeyes.js` refaz a normalização, a tokenização e o forward em JavaScript
+puro. `tests/test_web_parity.py` roda o JavaScript no Node e exige o mesmo score
+do PyTorch, com diferença menor que 1e-4, e o mesmo parser de log do
+`source/process_raw.py`.
+
+- **Testar domínio:** v2 e v3 lado a lado, com o erro por caractere.
+- **Analisar log:** um `.log` ou `.txt` do dnsmasq, BIND9 ou Unbound, lido no
+  navegador, agrupado por domínio e por zona e ordenado pelo score; há um log de
+  exemplo com uma rajada de payloads base32.
+
+Publicar: `./scripts/demo/publish-pages.sh` faz `git subtree split` de `web/` e
+empurra para a branch `gh-pages`, que é a origem do Pages. O script substitui um
+workflow do GitHub Actions porque o token usado não tem o escopo `workflow`.
 
 ## Gradio local
 
@@ -27,9 +45,10 @@ teste: isso exige dados independentes. O
 pronto para testar (`scripts/demo/normal-example.txt`, 600 domínios únicos do
 laboratório).
 
-A adaptação é o passo que torna o detector utilizável fora do laboratório: o
-modelo base sinaliza quase todos os nomes reais populares (veja a seção
-"Nomes reais" do README). Esse efeito ainda não foi medido depois de adaptar.
+O v2, treinado só com o laboratório, sinaliza quase todos os nomes reais
+populares; o v3 foi retreinado com eles, como mostra a seção 3.1 do README. Em
+outro ambiente, a adaptação ajusta o modelo a um log normal local; o efeito dela
+ainda não foi medido.
 
 ![Fluxo da demonstração e da adaptação](figures/demo.png)
 
