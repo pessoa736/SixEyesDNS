@@ -8,11 +8,14 @@ gerada aqui é pequena e se publica com ``hf upload``, que envia por API.
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 from pathlib import Path
 
 MODES = ("hybrid", "lexical", "semantic")
 MARKER = ".space-bundle"
+# Mesma versão do environment.yml; o Space usa a dele se o cartão não fixar.
+PYTHON_VERSION = "3.12"
 # O Space roda em CPU: o índice extra troca a build CUDA do PyPI (alguns GB de
 # bibliotecas NVIDIA) pela build CPU, sem mudar a versão fixada do torch.
 CPU_INDEX = "--extra-index-url https://download.pytorch.org/whl/cpu"
@@ -28,16 +31,29 @@ Código, dados, avaliação e documentação:
 """
 
 
-def read_front_matter(readme: Path) -> str:
-    """Devolve o bloco YAML (com os ``---``) que abre o README do projeto."""
-    lines = readme.read_text(encoding="utf-8").splitlines()
-    if not lines or lines[0] != "---":
-        raise ValueError(f"{readme} não começa com o front matter do Space")
-    try:
-        end = lines.index("---", 1)
-    except ValueError:
-        raise ValueError(f"{readme} não fecha o front matter do Space") from None
-    return "\n".join(lines[: end + 1]) + "\n"
+def space_front_matter(requirements: Path) -> str:
+    """Cartão do Space (YAML entre ``---``), com o ``sdk_version`` do pin do gradio.
+
+    O README do GitHub não carrega mais esse bloco (o autor o tirou porque o
+    GitHub o mostra como tabela no topo da página); o pacote o gera aqui.
+    """
+    pin = re.search(
+        r"^gradio==(\S+)\s*$", requirements.read_text(encoding="utf-8"), re.MULTILINE
+    )
+    if pin is None:
+        raise ValueError(f"{requirements} não fixa a versão do gradio (gradio==X.Y.Z)")
+    fields = {
+        "title": "SixEyesDNS",
+        "short_description": "Detecção educacional de túneis DNS com autoencoders",
+        "sdk": "gradio",
+        "sdk_version": pin.group(1),
+        "python_version": PYTHON_VERSION,
+        "app_file": "app.py",
+        "pinned": "false",
+        "license": "mit",
+    }
+    body = "\n".join(f"{key}: {value}" for key, value in fields.items())
+    return f"---\n{body}\n---\n"
 
 
 def space_requirements(requirements: Path) -> str:
@@ -67,7 +83,6 @@ def build_bundle(root: Path, output: Path) -> list[Path]:
     """Copia app, código, checkpoints e exemplos; devolve os arquivos criados."""
     required = [
         root / "app.py",
-        root / "README.md",
         root / "requirements.txt",
         root / "scripts/demo/normal-example.txt",
         root / "scripts/demo/replay-example.txt",
@@ -82,12 +97,12 @@ def build_bundle(root: Path, output: Path) -> list[Path]:
     shutil.copytree(
         root / "source", output / "source", ignore=shutil.ignore_patterns("__pycache__")
     )
-    for relative in required[3:]:
+    for relative in required[2:]:
         destination = output / relative.relative_to(root)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(relative, destination)
     (output / "README.md").write_text(
-        read_front_matter(root / "README.md") + SPACE_BODY, encoding="utf-8"
+        space_front_matter(root / "requirements.txt") + SPACE_BODY, encoding="utf-8"
     )
     (output / "requirements.txt").write_text(
         space_requirements(root / "requirements.txt"), encoding="utf-8"

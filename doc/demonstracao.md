@@ -35,8 +35,10 @@ modelo base sinaliza quase todos os nomes reais populares (veja a seção
 
 ## Publicar no Hugging Face Space
 
-O repositório contém `app.py`, os checkpoints e os metadados do Space no
-*front matter* do `README.md`. Para publicar, crie um Space Gradio, monte a pasta
+O repositório contém `app.py` e os checkpoints; o cartão do Space (título,
+`sdk_version` igual ao pin do gradio, Python 3.12) é gerado por
+`source/space_bundle.py`, porque o README do GitHub não tem *front matter*.
+Para publicar, crie um Space Gradio, monte a pasta
 com só o que o app usa (código, checkpoints e exemplos, sem dados nem figuras) e
 envie-a com a CLI do Hub:
 
