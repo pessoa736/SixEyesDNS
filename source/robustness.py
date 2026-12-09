@@ -32,6 +32,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score
 
+from .baselines import IsolationForestBaseline, entropy_scores
 from .features import extract_features
 from .scoring import (
     LoadedModel,
@@ -212,7 +213,7 @@ def seed_summary(rows: list[dict[str, object]]) -> list[dict[str, object]]:
     """Média, desvio e extremos entre seeds para cada (sistema, métrica, conjunto)."""
     groups: dict[tuple[str, str, str], list[float]] = {}
     for row in rows:
-        if row["seed"] == "v2":
+        if row["seed"] in {"v2", "base"}:
             continue
         key = (str(row["system"]), str(row["metric"]), str(row["subset"]))
         groups.setdefault(key, []).append(float(str(row["value"])))
@@ -274,6 +275,14 @@ def run(splits_dir: Path, models_dir: Path, baseline_dir: Path | None, output: P
                         if (baseline_dir / f"autoencoder-{mode}" / "model.pt").is_file()]
     if not checkpoints:
         raise SystemExit(f"Nenhum checkpoint <modo>-s<seed> em {models_dir}")
+    # Baselines sem rede neural, calibrados do mesmo jeito (P99 da validação).
+    train_normals = [row for row in read_rows(splits_dir / "train.csv") if row["label"] == "normal"]
+    forest = IsolationForestBaseline(SEED).fit(train_normals)
+    for name, scorer in (("entropy", entropy_scores), ("isolation_forest", forest.score)):
+        validation = domain_table(validation_rows, np.asarray(scorer(validation_rows), dtype=float))
+        test = domain_table(test_rows, np.asarray(scorer(test_rows), dtype=float))
+        threshold = percentile_threshold(validation["scores"][validation["labels"] == 0])
+        rows += system_rows(name, "base", validation, test, threshold, top, rng, bootstrap)
     for mode, seed, path in checkpoints:
         loaded = load_checkpoint(path)
         validation = score_split(loaded, validation_rows)

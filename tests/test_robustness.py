@@ -68,7 +68,8 @@ def test_run_writes_aggregates_for_seeds_and_baseline(
         path.name for path in output.iterdir()
     }
     seeds = {row["seed"] for row in result["robustness"]}
-    assert seeds == {"42", "v2"}
+    assert seeds == {"42", "v2", "base"}
+    assert {row["system"] for row in result["robustness"]} >= {"entropy", "isolation_forest"}
     assert len(result["famous"]) == len(FAMOUS) * 6
     (pair,) = result["mcnemar"]
     assert 0.0 <= pair["p_value"] <= 1.0
