@@ -233,9 +233,10 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
             "Página estática no GitHub Pages: os pesos vão para o navegador, "
             "nada sai da máquina.",
             "Testar domínio: v2 e v3 lado a lado, com o erro por caractere.",
-            "Analisar log: dnsmasq, BIND9 ou Unbound, agrupado por zona.",
-            "Roteiro: google.com, sigaa.ufrn.br, um hash de CDN e um payload base32; "
-            "depois o log de exemplo.",
+            "Monitor ao vivo: um resolvedor simulado; quando uma zona junta "
+            "5 nomes suspeitos em 60 s, o suporte recebe um aviso.",
+            "Roteiro: google.com, um hash de CDN e um payload base32; depois o "
+            "monitor com a exfiltração.",
         ], width=44, size=16)
         figure.text(0.05, 0.22, DEMO_URL, fontsize=28, color=ACCENT, fontweight="bold")
         if (root / "doc/figures/demo-web.png").is_file():
