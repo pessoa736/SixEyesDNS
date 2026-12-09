@@ -173,7 +173,7 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
 
         # 5. o achado
         figure = slide(pdf, count, "3 · Resultados", "O achado: o primeiro modelo recusava o mundo real")
-        image(figure, figure_path["results/evaluation/famous-domains.png"], (0.47, 0.07, 0.51, 0.76))
+        image(figure, figure_path["results/evaluation-v3/famous-domains.png"], (0.47, 0.07, 0.51, 0.76))
         bullets(figure, [
             f"Treinado só no laboratório, o CharAE sinalizava {n.pct(real_v2)} "
             "dos nomes reais, google.com incluído.",
@@ -298,7 +298,7 @@ def pairs(figures):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("doc/apresentacao.pdf"))
-    parser.add_argument("--evaluation", type=Path, default=Path("results/evaluation"))
+    parser.add_argument("--evaluation", type=Path, default=Path("results/evaluation-v3"))
     parser.add_argument("--summary", type=Path, default=Path("data/processed/v3/summary.json"))
     args = parser.parse_args()
     pages = build(args.output, args.evaluation, args.summary, Path("."))

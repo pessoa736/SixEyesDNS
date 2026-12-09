@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from source import real_names, report_figures, robustness, slides
+from source import readme_blocks, real_names, report_figures, robustness, slides
 
 
 def test_every_figure_is_written(
@@ -32,6 +32,9 @@ def test_every_figure_is_written(
                          if (tmp_path / "summary.json").is_file() else _summary(tmp_path, splits),
                          Path(__file__).resolve().parent.parent)
     assert pages >= 9 and (tmp_path / "slides.pdf").stat().st_size > 50_000
+    readme = "x\n<!-- gerado:tabela-v3 -->\nvelho\n<!-- /gerado:tabela-v3 -->\ny\n"
+    rendered = readme_blocks.render(readme, readme_blocks.blocks(tmp_path, evaluation))
+    assert "velho" not in rendered and "| CharAE |" in rendered and rendered.endswith("y\n")
 
 
 def _summary(tmp_path: Path, splits: Path) -> Path:

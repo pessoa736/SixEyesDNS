@@ -2,7 +2,7 @@
 
 O autor pediu que **todas** as figuras estejam no README e na apresentação. O
 teste ``tests/test_figure_index.py`` falha se uma figura de ``doc/figures``,
-``results/evaluation`` ou ``results/autoencoder-*`` não estiver aqui, ou se uma
+``results/evaluation``, ``results/evaluation-v3`` ou ``results/autoencoder-*`` não estiver aqui, ou se uma
 figura daqui não aparecer no README. O apêndice de ``source.slides`` percorre
 esta lista na ordem.
 """
@@ -40,23 +40,23 @@ FIGURES: tuple[Figure, ...] = (
     Figure("doc/figures/demo.png", "Fluxo da demonstração e da adaptação (fine-tuning)", "Projeto", wide=True),
     Figure("doc/figures/demo-web.png", "Demo estática no navegador (GitHub Pages)", "Projeto"),
     Figure("doc/figures/roadmap.png", "Fases do projeto", "Projeto", wide=True),
-    Figure("results/evaluation/before-after.png",
+    Figure("results/evaluation-v3/before-after.png",
            "Antes × depois: FPR em nomes reais e recall, v2 × v3, com IC de 95%", "Nomes reais", wide=True),
-    Figure("results/evaluation/famous-domains.png", "Domínios famosos: score menos limiar, v2 × v3",
+    Figure("results/evaluation-v3/famous-domains.png", "Domínios famosos: score menos limiar, v2 × v3",
            "Nomes reais"),
-    Figure("results/evaluation/character-errors.png", "Erro por caractere, v2 × v3", "Nomes reais"),
-    Figure("results/evaluation/roc-pr-v3.png", "ROC com FPR em escala log e precisão × recall",
+    Figure("results/evaluation-v3/character-errors.png", "Erro por caractere, v2 × v3", "Nomes reais"),
+    Figure("results/evaluation-v3/roc-pr-v3.png", "ROC com FPR em escala log e precisão × recall",
            "Resultados", wide=True),
-    Figure("results/evaluation/score-distributions-charae-v3.png",
+    Figure("results/evaluation-v3/score-distributions-charae-v3.png",
            "Distribuição dos scores do CharAE por subconjunto", "Resultados"),
-    Figure("results/evaluation/operating-curve-charae-v3.png",
+    Figure("results/evaluation-v3/operating-curve-charae-v3.png",
            "Recall e FPR em função do limiar", "Resultados"),
-    Figure("results/evaluation/recall-by-family-charae-v3.png",
+    Figure("results/evaluation-v3/recall-by-family-charae-v3.png",
            "Recall por família: laboratório × sob domínio real", "Resultados"),
-    Figure("results/evaluation/alerts-per-10k.png", "Alertas por 10 mil consultas em prevalência real",
+    Figure("results/evaluation-v3/alerts-per-10k.png", "Alertas por 10 mil consultas em prevalência real",
            "Resultados"),
-    Figure("results/evaluation/seeds.png", "Variação entre seeds", "Resultados", wide=True),
-    Figure("results/evaluation/training-v3.png", "Curvas de treino do v3 em todas as seeds", "Resultados",
+    Figure("results/evaluation-v3/seeds.png", "Variação entre seeds", "Resultados", wide=True),
+    Figure("results/evaluation-v3/training-v3.png", "Curvas de treino do v3 em todas as seeds", "Resultados",
            wide=True),
     Figure("results/evaluation/roc-pr.png", "Curvas ROC e PR de todos os sistemas (avaliação padrão)",
            "Avaliação padrão", wide=True),
@@ -77,7 +77,7 @@ FIGURES: tuple[Figure, ...] = (
     for name, caption in PER_MODEL
 )
 
-ROOTS = ("doc/figures", "results/evaluation", "results/autoencoder-lexical",
+ROOTS = ("doc/figures", "results/evaluation", "results/evaluation-v3", "results/autoencoder-lexical",
          "results/autoencoder-hybrid", "results/autoencoder-semantic")
 
 
