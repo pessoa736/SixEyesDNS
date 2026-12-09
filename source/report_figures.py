@@ -106,7 +106,7 @@ def before_after(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_S
                 ax.errorbar(x, value, yerr=ci_err(value, low, high), color="black",
                             capsize=3, lw=1)
         ax.set_xticks(range(len(systems)), [LABELS[s] for s in systems])
-        ax.set_title(("FPR · " if name == "fpr" else "Recall · ") + SUBSET_LABELS[subset],
+        ax.set_title(("FPR\n" if name == "fpr" else "Recall\n") + SUBSET_LABELS[subset],
                      fontsize=12)
         ax.set_ylim(0, 1.05)
     axes[0].set_ylabel("fração do conjunto (IC 95% de Wilson)")
@@ -255,7 +255,10 @@ def recall_by_family(item: Scored, output: Path, name: str) -> Path:
     ax.set_xticks(range(len(names)), names)
     ax.set_ylim(0, 1.05)
     ax.set_ylabel("recall (IC 95%)")
-    ax.set_title("Famílias curtas levam poucos bits por consulta e escapam mais")
+    overall = {f: sum(families[f]["lab"] + families[f]["graft"]) / max(len(families[f]["lab"] + families[f]["graft"]), 1)
+               for f in names}
+    worst = min(overall, key=overall.get) if overall else "—"
+    ax.set_title(f"A família que mais escapa é {worst} (recall {pct(overall.get(worst, 0))})")
     ax.legend(loc="lower left")
     figure.tight_layout()
     return save(figure, output / f"recall-by-family-{name}.png")
@@ -374,8 +377,9 @@ def character_errors(scored: dict[tuple[str, str], Scored], output: Path) -> Pat
 # ------------------------------------------------------------------ 8. treino
 def training_curves(models_dir: Path, output: Path) -> Path:
     import json
-    figure, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-    for ax, mode in zip(axes, ("lexical", "hybrid")):
+    modes = [m for m in ("lexical", "hybrid", "semantic") if any(models_dir.glob(f"{m}-s*/history.json"))]
+    figure, axes = plt.subplots(1, max(len(modes), 1), figsize=(6 * max(len(modes), 1), 4.2), squeeze=False)
+    for ax, mode in zip(axes[0], modes):
         for path in sorted(models_dir.glob(f"{mode}-s*/history.json")):
             history = json.loads(path.read_text(encoding="utf-8"))
             epochs = [h["epoch"] for h in history]
@@ -396,7 +400,7 @@ def run(splits_dir: Path, models_dir: Path, baseline_dir: Path, evaluation: Path
         output: Path) -> list[Path]:
     rows = read_csv(evaluation / "robustness.csv")
     written = [before_after(rows, output), alerts(rows, output), famous(read_csv(evaluation / "famous.csv"), output)]
-    if any(r["seed"] not in {"v2", DEFAULT_SEED} for r in rows):
+    if any(r["seed"] not in {"v2", "base", DEFAULT_SEED} for r in rows):
         written.append(seeds(rows, output))
     validation_rows = read_rows(splits_dir / "validation.csv")
     test_rows = read_rows(splits_dir / "test.csv")
