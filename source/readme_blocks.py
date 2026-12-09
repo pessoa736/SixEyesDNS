@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 from pathlib import Path
 
@@ -98,6 +99,44 @@ def before_after_table(evaluation: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
+def headline(evaluation: Path) -> str:
+    """Uma frase com o antes e o depois do CharAE, seed 42."""
+    rows = read(evaluation / "robustness.csv")
+    famous = read(evaluation / "famous.csv")
+
+    def value(seed: str, metric: str, subset: str) -> str:
+        row = lookup(rows, "lexical", seed, metric, subset)
+        return pct(float(row["value"])) if row else "—"
+
+    mine = [r for r in famous if r["system"] == "lexical" and r["seed"] == "42"]
+    accepted = sum(r["verdict"] == "normal" for r in mine)
+    return (
+        "> Treinado só com o laboratório sintético, o CharAE sinalizava "
+        f"**{value('v2', 'fpr', 'normais_tranco')}** dos nomes reais nunca vistos. "
+        "Retreinado com nomes reais, sinaliza "
+        f"**{value('42', 'fpr', 'normais_tranco')}**, aceita **{accepted} de {len(mine)}** "
+        "domínios famosos e encontra "
+        f"**{value('42', 'recall', 'suspeitas_laboratorio')}** dos túneis do laboratório e "
+        f"**{value('42', 'recall', 'suspeitas_enxertadas')}** dos túneis sob domínios reais, "
+        "no teste do dataset-v3 com a seed 42.\n"
+    )
+
+
+def dataset_table(summary: Path) -> str:
+    """Contagens do dataset-v3 por split, de ``data/processed/v3/summary.json``."""
+    data = json.loads(summary.read_text(encoding="utf-8"))
+    names = {"train": "treino", "validation": "validação", "test": "teste"}
+    lines = ["| Split | Registros | Domínios únicos | Nomes reais | Túneis do laboratório | Túneis sob domínio real |",
+             "|---|---:|---:|---:|---:|---:|"]
+    for key, label in names.items():
+        split = data["splits"][key]
+        by = split["rows_by_label_profile"]
+        lab = sum(v for k, v in by.items() if k.startswith("suspeita/") and k != "suspeita/enxerto")
+        lines.append(f"| {label} | {split['rows']:,} | {split['unique_domains']:,} | {split['real_domains']:,} "
+                     f"| {lab:,} | {split['grafted']:,} |".replace(",", "."))
+    return "\n".join(lines) + "\n"
+
+
 def gallery(root: Path) -> str:
     """Todas as figuras, por seção, em blocos recolhíveis."""
     out: list[str] = []
@@ -115,8 +154,12 @@ def gallery(root: Path) -> str:
 
 
 def blocks(root: Path, evaluation: Path) -> dict[str, str]:
-    return {"tabela-v3": results_table(evaluation), "antes-depois": before_after_table(evaluation),
-            "galeria": gallery(root)}
+    out = {"tabela-v3": results_table(evaluation), "antes-depois": before_after_table(evaluation),
+           "destaque": headline(evaluation), "galeria": gallery(root)}
+    summary = root / "data" / "processed" / "v3" / "summary.json"
+    if summary.is_file():
+        out["dados-v3"] = dataset_table(summary)
+    return out
 
 
 def render(readme: str, generated: dict[str, str]) -> str:
