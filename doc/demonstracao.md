@@ -14,7 +14,20 @@ do PyTorch, com diferença menor que 1e-4, e o mesmo parser de log do
 `source/process_raw.py`.
 
 - **Testar domínio:** v2 e v3 lado a lado, com o erro por caractere.
-- **Analisar log:** um `.log` ou `.txt` do dnsmasq, BIND9 ou Unbound, lido no
+- **Monitor ao vivo:** `web/monitor.js` simula um dnsmasq com três cenários
+  reproduzíveis, todos com semente fixa: exfiltração em base32, túnel lento com
+  nomes curtos e só tráfego normal. Cada linha passa pelo mesmo leitor de log e
+  pelo modelo; a regra abre um alerta quando N subdomínios suspeitos diferentes da
+  mesma zona aparecem numa janela de T segundos, 5 em 60 s por padrão. O alerta
+  aparece como aviso na tela, opcionalmente como notificação do sistema e som, e
+  entra na fila do suporte, onde pode ser assumido, resolvido ou marcado como falso
+  positivo e baixado como relatório. No Chrome e no Edge, **Acompanhar arquivo de
+  log** relê a cada segundo o arquivo de um resolvedor real, como um `tail -f`, por
+  exemplo `dnsmasq --log-queries --log-facility=/tmp/dnsmasq.log`.
+  `tests/test_web_monitor.py` confere que os cenários se repetem, que a regra conta
+  nomes distintos dentro da janela e que o v3 publicado só alerta no túnel. A regra
+  de agregação não foi avaliada com dados rotulados.
+- **Analisar arquivo:** um `.log` ou `.txt` do dnsmasq, BIND9 ou Unbound, lido no
   navegador, agrupado por domínio e por zona e ordenado pelo score; há um log de
   exemplo com uma rajada de payloads base32.
 

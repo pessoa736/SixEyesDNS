@@ -99,8 +99,13 @@ v2 e o v3 lado a lado **no navegador**: os pesos foram exportados para JavaScrip
 puro por [`source/export_web.py`](source/export_web.py), e um teste confere que o
 score da página é igual ao do PyTorch. Ela testa um domínio, mostrando o erro por
 caractere, e analisa um log do dnsmasq, BIND9 ou Unbound sem enviá-lo a servidor
-algum. A adaptação a um log normal do próprio ambiente continua na interface local,
-`./scripts/demo/gradio.sh`.
+algum. A aba **Monitor ao vivo** simula o uso pretendido: um resolvedor fictício
+gera consultas, o modelo julga cada nome e, quando uma zona junta subdomínios
+suspeitos suficientes numa janela de tempo, um aviso aparece para o suporte, com
+uma fila de alertas e um relatório para baixar. No Chrome e no Edge, a mesma aba
+acompanha o arquivo de log de um resolvedor real da máquina. A regra que junta as
+suspeitas por zona é da demonstração e não foi avaliada. A adaptação a um log normal
+do próprio ambiente continua na interface local, `./scripts/demo/gradio.sh`.
 
 ![Demonstração estática](doc/figures/demo-web.png)
 
