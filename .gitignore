@@ -224,6 +224,9 @@ archive/
 
 # Dados gerados pelo laboratório DNS
 data/raw/
+# Dataset-v3: os splits carregam nomes reais do Tranco (licenças dos provedores);
+# só o summary.json é versionado.
+data/processed/v3/splits/
 
 # Fontes externas opcionais (ex.: Tranco); só o README do diretório é versionado
 data/external/*

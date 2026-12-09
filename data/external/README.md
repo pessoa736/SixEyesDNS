@@ -54,7 +54,8 @@ medir falsos positivos em domínios fora do padrão sintético do laboratório.
 | Provedores | CrUX, Farsight, Majestic, Cloudflare Radar, Cisco Umbrella |
 | Filtros | nenhum de segurança (`filterPLD` ligado: só domínios registrados) |
 | Recorte | `data/external/tranco_top.csv`: ranks 1 a 10.000; 9.998 nomes válidos |
-| Uso | **ainda não usado no dataset**: o dataset-v2 foi gerado sem o arquivo |
+| Recorte do v3 | `data/external/tranco_top100k.csv`: ranks 1 a 100.000 da mesma lista, sha256 `c18fa257…3c69d1`; baixado por `./scripts/data/fetch-tranco.sh` |
+| Uso | dataset-v3 (`python -m source.real_names`): ranks 1 a 30.000 como normais, split por marca; resumo em `data/processed/v3/summary.json` |
 
 Para citar: V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński e
 W. Joosen, *Tranco: A Research-Oriented Top Sites Ranking Hardened Against
