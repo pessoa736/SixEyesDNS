@@ -67,7 +67,11 @@ def wilson(successes: int, total: int, z: float = Z95) -> tuple[float, float]:
     denominator = 1 + z * z / total
     centre = (p + z * z / (2 * total)) / denominator
     half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denominator
-    return (max(0.0, centre - half), min(1.0, centre + half))
+    # Nos extremos o limite é exato (0 ou 1); a conta em ponto flutuante deixaria
+    # resíduos como 1e-17 do lado errado do valor observado.
+    low = 0.0 if successes == 0 else max(0.0, min(p, centre - half))
+    high = 1.0 if successes == total else min(1.0, max(p, centre + half))
+    return (low, high)
 
 
 def mcnemar_exact(b: int, c: int) -> float:
@@ -275,22 +279,24 @@ def run(splits_dir: Path, models_dir: Path, baseline_dir: Path | None, output: P
                         if (baseline_dir / f"autoencoder-{mode}" / "model.pt").is_file()]
     if not checkpoints:
         raise SystemExit(f"Nenhum checkpoint <modo>-s<seed> em {models_dir}")
-    # Baselines sem rede neural, calibrados do mesmo jeito (P99 da validação).
+    # Baselines sem rede neural, calibrados como o source.train calibra os
+    # autoencoders: P99 dos normais da validação, por registro.
     train_normals = [row for row in read_rows(splits_dir / "train.csv") if row["label"] == "normal"]
     forest = IsolationForestBaseline(SEED).fit(train_normals)
+    normal_validation = [row for row in validation_rows if row["label"] == "normal"]
     for name, scorer in (("entropy", entropy_scores), ("isolation_forest", forest.score)):
         validation = domain_table(validation_rows, np.asarray(scorer(validation_rows), dtype=float))
         test = domain_table(test_rows, np.asarray(scorer(test_rows), dtype=float))
-        threshold = percentile_threshold(validation["scores"][validation["labels"] == 0])
+        threshold = percentile_threshold(np.asarray(scorer(normal_validation), dtype=float))
         rows += system_rows(name, "base", validation, test, threshold, top, rng, bootstrap)
     for mode, seed, path in checkpoints:
         loaded = load_checkpoint(path)
         validation = score_split(loaded, validation_rows)
         test = score_split(loaded, test_rows)
-        # v3: P99 dos normais da validação do v3 (igual ao gravado no checkpoint);
-        # v2: o limiar com que o modelo foi entregue, calibrado no laboratório.
-        threshold = (float(loaded.checkpoint["threshold"]) if seed == "v2"
-                     else percentile_threshold(validation["scores"][validation["labels"] == 0]))
+        # O limiar gravado no checkpoint: P99 dos normais da validação do próprio
+        # dataset, por registro. É o mesmo que a demo estática usa, então o
+        # veredito do relatório e o da página coincidem.
+        threshold = float(loaded.checkpoint["threshold"])
         rows += system_rows(mode, seed, validation, test, threshold, top, rng, bootstrap)
         famous += famous_rows(mode, seed, loaded, threshold)
         if seed != "v2":
