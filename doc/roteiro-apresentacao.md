@@ -58,14 +58,19 @@ números, sem eleger um vencedor que os dados não mostram.
 <https://pessoa736.github.io/SixEyesDNS/>. Clicar nos exemplos, nesta ordem:
 
 1. `google.com`: v2 suspeita, v3 normal. É o antes e depois do slide 5;
-2. `sigaa.ufrn.br`: o mesmo efeito com um domínio da casa;
-3. `6222f8b896.cdn.nuvem.test`: hash de CDN legítimo, normal nos dois;
-4. `mzxw6ytboi2dqnrrgq3tmnzzhe.t.example.com`: payload base32, suspeita nos dois;
+2. `6222f8b896.cdn.nuvem.test`: hash de CDN legítimo, normal nos dois;
+3. `mzxw6ytboi2dqnrrgq3tmnzzhe.t.example.com`: payload base32, suspeita nos dois;
    apontar o mapa de erro por caractere;
-5. aba **Analisar log**, botão do log de exemplo: a zona `t.syncfeed` aparece no
-   topo, com todas as consultas sinalizadas.
+4. aba **Monitor ao vivo**, cenário de exfiltração em 10×, clicar em Iniciar. Os
+   nomes normais passam; aos 25 s simulados a máquina 10.0.0.37 começa a mandar
+   pedaços base32 sob `t.syncfeed`, as linhas ficam vermelhas e, com 5
+   subdomínios suspeitos em 60 s, o aviso para o suporte aparece. Clicar em Ver
+   alerta e em Assumir.
 
-Dizer que nada sai do navegador: o log é lido localmente.
+Frase para o monitor: "este é o uso que eu imagino: o modelo ligado ao resolvedor,
+avisando o suporte. A regra que junta as suspeitas por zona é da demonstração; o
+que eu avaliei no relatório é o modelo, nome por nome." Dizer que nada sai do
+navegador.
 
 **8. Limites e conclusões.** O que define o normal são os dados. O modelo vê só o
 nome, então túneis curtos escapam; o tráfego do laboratório é sintético; o score
@@ -78,6 +83,8 @@ ao longo do tempo. "Obrigado, fico à disposição para perguntas."
   antes do apêndice.
 - Abrir a demo no navegador, esperar o limiar P99 aparecer nos dois modelos e
   deixar a aba pronta; com a página carregada, ela funciona sem internet.
+- No monitor, deixar o cenário de exfiltração e a velocidade 10× escolhidos, sem
+  iniciar. A simulação só anda com a aba visível.
 - Levar o PDF num pendrive e no celular.
 
 ## Plano B
@@ -87,8 +94,8 @@ ao longo do tempo. "Obrigado, fico à disposição para perguntas."
   `http://127.0.0.1:8000`.
 - **Sem o notebook:** mostrar a captura `doc/figures/demo-web.png`, que está no
   apêndice, e narrar os quatro exemplos.
-- **Tempo apertado:** cortar a aba de log da demonstração; o slide 8 vira uma
-  frase.
+- **Tempo apertado:** pular os exemplos 2 e 3 e ir direto do `google.com` ao
+  monitor; o slide 8 vira uma frase.
 
 ## Perguntas prováveis
 
@@ -124,6 +131,14 @@ números mostraram.
 
 **A página usa o mesmo modelo do relatório?** Sim: os pesos são exportados do
 checkpoint e um teste exige o mesmo score do PyTorch, com diferença menor que 1e-4.
+
+**Isso funcionaria num DNS de verdade?** A página já acompanha o arquivo de log de
+um dnsmasq real no Chrome. Numa rede, um serviço pequeno ao lado do resolvedor faria
+o mesmo e mandaria o aviso para o canal do suporte. Falta avaliar a regra de
+agregação por zona com logs rotulados; o que está medido é o modelo por nome.
+
+**E o túnel lento?** O cenário "túnel lento" do monitor mostra o limite: uma consulta
+curta a cada 20 s nunca junta 5 suspeitas em 60 s, então não vira alerta.
 
 **Por que os nomes do Tranco não estão no repositório?** Licença dos provedores da
 lista. O repositório tem o script que baixa a lista pelo ID e confere o sha256.
