@@ -42,6 +42,7 @@ fi
 if [[ "$PLOT_AFTER_TRAINING" == "1" ]]; then
     "$PYTHON_BIN" -m source.plot_training \
         --results-dir "$OUTPUT_DIR" \
+        --splits-dir "$SPLITS_DIR" \
         --test-samples "${TEST_SAMPLES:-12}"
 fi
 
