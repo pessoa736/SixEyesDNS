@@ -1,0 +1,168 @@
+# Log de demonstracao (gerado em 09/12/2026): normais do teste do dataset-v2,
+# dominios famosos e uma rajada de 22 payloads base32 sob a zona t.syncfeed,
+# nos tres formatos (dnsmasq, BIND9, Unbound). Os rotulos nao sao lidos.
+Dec 15 10:00:00 dnsmasq[41]: query[A] dg3gdhhclpu3e5.cdn.orbita.test from 172.30.0.6
+15-Dec-2026 10:00:00.195 queries: client @0x7f8e631e60e0 172.30.0.7#54692 (1ccad55ab3.cdn.atlas.test): query: 1ccad55ab3.cdn.atlas.test IN A + (172.30.0.3)
+[1797328801] unbound[1:0] info: 172.30.0.8 sigaa.ufrn.br A IN
+Dec 15 10:00:02 dnsmasq[41]: query[A] 692bb465-c177.catalog.nuvem.test from 172.30.0.9
+15-Dec-2026 10:00:05.597 queries: client @0x7f8e631e60e0 172.30.0.6#45773 (auth-787.us-east.orbita.test): query: auth-787.us-east.orbita.test IN A + (172.30.0.3)
+[1797328806] unbound[1:0] info: 172.30.0.7 692bb465-c177.catalog.nuvem.test A IN
+Dec 15 10:00:09 dnsmasq[41]: query[A] registry-26.staging.orbita.test from 172.30.0.8
+15-Dec-2026 10:00:09.268 queries: client @0x7f8e631e60e0 172.30.0.9#42418 (sentry-09.dev.atlas.test): query: sentry-09.dev.atlas.test IN A + (172.30.0.3)
+[1797328809] unbound[1:0] info: 172.30.0.6 1ccad55ab3.cdn.atlas.test A IN
+Dec 15 10:00:12 dnsmasq[41]: query[A] 692bb465-c177.catalog.nuvem.test from 172.30.0.7
+15-Dec-2026 10:00:14.902 queries: client @0x7f8e631e60e0 172.30.0.8#55727 (node-265.mail.brisa.test): query: node-265.mail.brisa.test IN A + (172.30.0.3)
+[1797328817] unbound[1:0] info: 172.30.0.9 j2a7ftb25sgbq5fh.t.syncfeed.test TXT IN
+Dec 15 10:00:19 dnsmasq[41]: query[A] search.us-east.auth.brisa.test from 172.30.0.6
+15-Dec-2026 10:00:22.813 queries: client @0x7f8e631e60e0 172.30.0.7#53937 (t6vhdavrkco4y2ahv6ta.t.syncfeed.test): query: t6vhdavrkco4y2ahv6ta.t.syncfeed.test IN TXT + (172.30.0.3)
+[1797328825] unbound[1:0] info: 172.30.0.8 node-265.mail.brisa.test A IN
+Dec 15 10:00:26 dnsmasq[41]: query[A] rhbxnvu6f6ysc.t.syncfeed.test from 172.30.0.9
+15-Dec-2026 10:00:27.403 queries: client @0x7f8e631e60e0 172.30.0.6#37133 (node-265.mail.brisa.test): query: node-265.mail.brisa.test IN A + (172.30.0.3)
+[1797328827] unbound[1:0] info: 172.30.0.7 outlook.office365.com A IN
+Dec 15 10:00:27 dnsmasq[41]: query[A] telemetry-08.dev.pulsar.test from 172.30.0.8
+15-Dec-2026 10:00:29.158 queries: client @0x7f8e631e60e0 172.30.0.9#31643 (web.whatsapp.com): query: web.whatsapp.com IN A + (172.30.0.3)
+[1797328832] unbound[1:0] info: 172.30.0.6 dlne5mluzvjdpj.cdn.orbita.test A IN
+Dec 15 10:00:33 dnsmasq[41]: query[A] i75xpd53ys2vwhnwlse2fkqhmayny6iw654wvmi.t.syncfeed.test from 172.30.0.7
+15-Dec-2026 10:00:33.620 queries: client @0x7f8e631e60e0 172.30.0.8#32625 (web.whatsapp.com): query: web.whatsapp.com IN A + (172.30.0.3)
+[1797328834] unbound[1:0] info: 172.30.0.9 login.ap-south.auth.lumen.test A IN
+Dec 15 10:00:34 dnsmasq[41]: query[A] dfanqcgcpphvb7.cdn.brisa.test from 172.30.0.6
+15-Dec-2026 10:00:34.791 queries: client @0x7f8e631e60e0 172.30.0.7#58240 (health.us-west.dashboard.orbita.test): query: health.us-west.dashboard.orbita.test IN A + (172.30.0.3)
+[1797328835] unbound[1:0] info: 172.30.0.8 sentry-09.dev.atlas.test A IN
+Dec 15 10:00:38 dnsmasq[41]: query[A] telemetry-08.dev.pulsar.test from 172.30.0.9
+15-Dec-2026 10:00:38.683 queries: client @0x7f8e631e60e0 172.30.0.6#38067 (22c304e74e.cdn.orbita.test): query: 22c304e74e.cdn.orbita.test IN A + (172.30.0.3)
+[1797328838] unbound[1:0] info: 172.30.0.7 auth-027.br-south.brisa.test A IN
+Dec 15 10:00:38 dnsmasq[41]: query[A] 692bb465-c177.catalog.nuvem.test from 172.30.0.8
+15-Dec-2026 10:00:41.773 queries: client @0x7f8e631e60e0 172.30.0.9#49125 (cggai2detebcjktq4b5.t.syncfeed.test): query: cggai2detebcjktq4b5.t.syncfeed.test IN TXT + (172.30.0.3)
+[1797328843] unbound[1:0] info: 172.30.0.6 75163a28-db07.catalog.nuvem.test A IN
+Dec 15 10:00:45 dnsmasq[41]: query[A] login.ap-south.auth.lumen.test from 172.30.0.7
+15-Dec-2026 10:00:46.785 queries: client @0x7f8e631e60e0 172.30.0.8#53468 (dfanqcgcpphvb7.cdn.brisa.test): query: dfanqcgcpphvb7.cdn.brisa.test IN A + (172.30.0.3)
+[1797328848] unbound[1:0] info: 172.30.0.9 node-265.mail.brisa.test A IN
+Dec 15 10:00:49 dnsmasq[41]: query[A] telemetry-08.dev.pulsar.test from 172.30.0.6
+15-Dec-2026 10:00:51.505 queries: client @0x7f8e631e60e0 172.30.0.7#34288 (65ffa74ecb.catalog.lumen.test): query: 65ffa74ecb.catalog.lumen.test IN A + (172.30.0.3)
+[1797328853] unbound[1:0] info: 172.30.0.8 rzqpzllfgwvoi.t.syncfeed.test TXT IN
+Dec 15 10:00:56 dnsmasq[41]: query[A] sentry-06.prod.brisa.test from 172.30.0.9
+15-Dec-2026 10:00:58.869 queries: client @0x7f8e631e60e0 172.30.0.6#32377 (auth-787.us-east.orbita.test): query: auth-787.us-east.orbita.test IN A + (172.30.0.3)
+[1797328858] unbound[1:0] info: 172.30.0.7 fonts.gstatic.com A IN
+Dec 15 10:01:01 dnsmasq[41]: query[A] health-188.prod.atlas.test from 172.30.0.8
+15-Dec-2026 10:01:01.175 queries: client @0x7f8e631e60e0 172.30.0.9#47617 (orders.eu-west.dashboard.lumen.test): query: orders.eu-west.dashboard.lumen.test IN A + (172.30.0.3)
+[1797328862] unbound[1:0] info: 172.30.0.6 auth-627.eu-west.pulsar.test A IN
+Dec 15 10:01:04 dnsmasq[41]: query[A] www.google.com from 172.30.0.7
+15-Dec-2026 10:01:05.457 queries: client @0x7f8e631e60e0 172.30.0.8#58864 (health.us-west.dashboard.orbita.test): query: health.us-west.dashboard.orbita.test IN A + (172.30.0.3)
+[1797328865] unbound[1:0] info: 172.30.0.9 692bb465-c177.catalog.nuvem.test A IN
+Dec 15 10:01:06 dnsmasq[41]: query[A] 1ccad55ab3.cdn.atlas.test from 172.30.0.6
+15-Dec-2026 10:01:08.391 queries: client @0x7f8e631e60e0 172.30.0.7#35169 (outlook.office365.com): query: outlook.office365.com IN A + (172.30.0.3)
+[1797328871] unbound[1:0] info: 172.30.0.8 22c304e74e.cdn.orbita.test A IN
+Dec 15 10:01:13 dnsmasq[41]: query[A] kibana-19.prod.nuvem.test from 172.30.0.9
+15-Dec-2026 10:01:13.783 queries: client @0x7f8e631e60e0 172.30.0.6#56774 (auth-347.br-south.orbita.test): query: auth-347.br-south.orbita.test IN A + (172.30.0.3)
+[1797328875] unbound[1:0] info: 172.30.0.7 sigaa.ufrn.br A IN
+Dec 15 10:01:15 dnsmasq[41]: query[A] bda73bb9-4792.catalog.brisa.test from 172.30.0.8
+15-Dec-2026 10:01:16.370 queries: client @0x7f8e631e60e0 172.30.0.9#33782 (auth-627.eu-west.pulsar.test): query: auth-627.eu-west.pulsar.test IN A + (172.30.0.3)
+[1797328876] unbound[1:0] info: 172.30.0.6 vw4trbz4xkjn4pi7n3iob4okiq.t.syncfeed.test TXT IN
+Dec 15 10:01:17 dnsmasq[41]: query[A] sigaa.ufrn.br from 172.30.0.7
+15-Dec-2026 10:01:19.388 queries: client @0x7f8e631e60e0 172.30.0.8#49819 (7e0c4000-2394.cdn.orbita.test): query: 7e0c4000-2394.cdn.orbita.test IN A + (172.30.0.3)
+[1797328880] unbound[1:0] info: 172.30.0.9 auth-027.br-south.brisa.test A IN
+Dec 15 10:01:22 dnsmasq[41]: query[A] 1ccad55ab3.cdn.atlas.test from 172.30.0.6
+15-Dec-2026 10:01:23.803 queries: client @0x7f8e631e60e0 172.30.0.7#50782 (dfanqcgcpphvb7.cdn.brisa.test): query: dfanqcgcpphvb7.cdn.brisa.test IN A + (172.30.0.3)
+[1797328885] unbound[1:0] info: 172.30.0.8 eb2v34sxl55sg.t.syncfeed.test TXT IN
+Dec 15 10:01:28 dnsmasq[41]: query[A] bb57fbeb55.catalog.cobalto.test from 172.30.0.9
+15-Dec-2026 10:01:30.966 queries: client @0x7f8e631e60e0 172.30.0.6#31664 (auth-307.us-west.pulsar.test): query: auth-307.us-west.pulsar.test IN A + (172.30.0.3)
+[1797328890] unbound[1:0] info: 172.30.0.7 sjms752z7cauyj4ddsj.t.syncfeed.test TXT IN
+Dec 15 10:01:33 dnsmasq[41]: query[A] s4w7dsiw37ogdivv.t.syncfeed.test from 172.30.0.8
+15-Dec-2026 10:01:35.145 queries: client @0x7f8e631e60e0 172.30.0.9#30116 (692bb465-c177.catalog.nuvem.test): query: 692bb465-c177.catalog.nuvem.test IN A + (172.30.0.3)
+[1797328897] unbound[1:0] info: 172.30.0.6 orders.eu-west.dashboard.lumen.test A IN
+Dec 15 10:01:38 dnsmasq[41]: query[A] dlne5mluzvjdpj.cdn.orbita.test from 172.30.0.7
+15-Dec-2026 10:01:40.265 queries: client @0x7f8e631e60e0 172.30.0.8#54288 (fbdlv2lu7zld2f5iz7vxm3aq23cksqfx2lyqtly.t.syncfeed.test): query: fbdlv2lu7zld2f5iz7vxm3aq23cksqfx2lyqtly.t.syncfeed.test IN TXT + (172.30.0.3)
+[1797328903] unbound[1:0] info: 172.30.0.9 node-465.api.nuvem.test A IN
+Dec 15 10:01:46 dnsmasq[41]: query[A] ovoqivnonvoj3cil7pi.t.syncfeed.test from 172.30.0.6
+15-Dec-2026 10:01:46.214 queries: client @0x7f8e631e60e0 172.30.0.7#32465 (dlne5mluzvjdpj.cdn.orbita.test): query: dlne5mluzvjdpj.cdn.orbita.test IN A + (172.30.0.3)
+[1797328907] unbound[1:0] info: 172.30.0.8 www.google.com A IN
+Dec 15 10:01:47 dnsmasq[41]: query[A] 9d66bf9e9b.cdn.pulsar.test from 172.30.0.9
+15-Dec-2026 10:01:49.696 queries: client @0x7f8e631e60e0 172.30.0.6#48105 (health.us-west.dashboard.orbita.test): query: health.us-west.dashboard.orbita.test IN A + (172.30.0.3)
+[1797328910] unbound[1:0] info: 172.30.0.7 auth-627.eu-west.pulsar.test A IN
+Dec 15 10:01:53 dnsmasq[41]: query[A] registry-26.staging.orbita.test from 172.30.0.8
+15-Dec-2026 10:01:54.142 queries: client @0x7f8e631e60e0 172.30.0.9#40101 (discord.com): query: discord.com IN A + (172.30.0.3)
+[1797328916] unbound[1:0] info: 172.30.0.6 tep7n46ccrqwe.t.syncfeed.test TXT IN
+Dec 15 10:01:56 dnsmasq[41]: query[A] 1ccad55ab3.cdn.atlas.test from 172.30.0.7
+15-Dec-2026 10:01:58.315 queries: client @0x7f8e631e60e0 172.30.0.8#52349 (dfanqcgcpphvb7.cdn.brisa.test): query: dfanqcgcpphvb7.cdn.brisa.test IN A + (172.30.0.3)
+[1797328919] unbound[1:0] info: 172.30.0.9 node-265.mail.brisa.test A IN
+Dec 15 10:01:59 dnsmasq[41]: query[A] sentry-09.dev.atlas.test from 172.30.0.6
+15-Dec-2026 10:02:01.898 queries: client @0x7f8e631e60e0 172.30.0.7#48346 (health.us-west.dashboard.orbita.test): query: health.us-west.dashboard.orbita.test IN A + (172.30.0.3)
+[1797328924] unbound[1:0] info: 172.30.0.8 orders.eu-west.dashboard.lumen.test A IN
+Dec 15 10:02:05 dnsmasq[41]: query[A] 1ccad55ab3.cdn.atlas.test from 172.30.0.9
+15-Dec-2026 10:02:06.985 queries: client @0x7f8e631e60e0 172.30.0.6#35324 (sentry-06.prod.brisa.test): query: sentry-06.prod.brisa.test IN A + (172.30.0.3)
+[1797328927] unbound[1:0] info: 172.30.0.7 oel5vaymbssp75jlvkra.t.syncfeed.test TXT IN
+Dec 15 10:02:10 dnsmasq[41]: query[A] 22c304e74e.cdn.orbita.test from 172.30.0.8
+15-Dec-2026 10:02:10.283 queries: client @0x7f8e631e60e0 172.30.0.9#54135 (sigaa.ufrn.br): query: sigaa.ufrn.br IN A + (172.30.0.3)
+[1797328932] unbound[1:0] info: 172.30.0.6 web.whatsapp.com A IN
+Dec 15 10:02:15 dnsmasq[41]: query[A] auth-627.eu-west.pulsar.test from 172.30.0.7
+15-Dec-2026 10:02:16.373 queries: client @0x7f8e631e60e0 172.30.0.8#35216 (dg3gdhhclpu3e5.cdn.orbita.test): query: dg3gdhhclpu3e5.cdn.orbita.test IN A + (172.30.0.3)
+[1797328936] unbound[1:0] info: 172.30.0.9 auth-027.br-south.brisa.test A IN
+Dec 15 10:02:19 dnsmasq[41]: query[A] github.com from 172.30.0.6
+15-Dec-2026 10:02:19.979 queries: client @0x7f8e631e60e0 172.30.0.7#45423 (a7ph5nztuitsn4fonv4dzyi4iwzwq6x7.t.syncfeed.test): query: a7ph5nztuitsn4fonv4dzyi4iwzwq6x7.t.syncfeed.test IN TXT + (172.30.0.3)
+[1797328940] unbound[1:0] info: 172.30.0.8 health.us-west.dashboard.orbita.test A IN
+Dec 15 10:02:21 dnsmasq[41]: query[A] pt.wikipedia.org from 172.30.0.9
+15-Dec-2026 10:02:24.458 queries: client @0x7f8e631e60e0 172.30.0.6#40000 (www.google.com): query: www.google.com IN A + (172.30.0.3)
+[1797328945] unbound[1:0] info: 172.30.0.7 1f457195-6e33.cdn.brisa.test A IN
+Dec 15 10:02:26 dnsmasq[41]: query[A] auth-467.eu-west.cobalto.test from 172.30.0.8
+15-Dec-2026 10:02:26.775 queries: client @0x7f8e631e60e0 172.30.0.9#36328 (search.us-east.auth.brisa.test): query: search.us-east.auth.brisa.test IN A + (172.30.0.3)
+[1797328949] unbound[1:0] info: 172.30.0.6 registry-26.staging.orbita.test A IN
+Dec 15 10:02:31 dnsmasq[41]: query[A] telemetry-08.dev.pulsar.test from 172.30.0.7
+15-Dec-2026 10:02:33.985 queries: client @0x7f8e631e60e0 172.30.0.8#32274 (registry-26.staging.orbita.test): query: registry-26.staging.orbita.test IN A + (172.30.0.3)
+[1797328955] unbound[1:0] info: 172.30.0.9 kibana.nuvem.test A IN
+Dec 15 10:02:37 dnsmasq[41]: query[A] acpyfc-unbe.web.nuvem.test from 172.30.0.6
+15-Dec-2026 10:02:40.795 queries: client @0x7f8e631e60e0 172.30.0.7#57645 (bb57fbeb55.catalog.cobalto.test): query: bb57fbeb55.catalog.cobalto.test IN A + (172.30.0.3)
+[1797328962] unbound[1:0] info: 172.30.0.8 google.com A IN
+Dec 15 10:02:42 dnsmasq[41]: query[A] 9d66bf9e9b.cdn.pulsar.test from 172.30.0.9
+15-Dec-2026 10:02:42.998 queries: client @0x7f8e631e60e0 172.30.0.6#38559 (discord.com): query: discord.com IN A + (172.30.0.3)
+[1797328963] unbound[1:0] info: 172.30.0.7 tzkeqah6x2mzszxq.t.syncfeed.test TXT IN
+Dec 15 10:02:45 dnsmasq[41]: query[A] 65ffa74ecb.catalog.lumen.test from 172.30.0.8
+15-Dec-2026 10:02:45.211 queries: client @0x7f8e631e60e0 172.30.0.9#49548 (fds7d4gnyqlru.t.syncfeed.test): query: fds7d4gnyqlru.t.syncfeed.test IN TXT + (172.30.0.3)
+[1797328968] unbound[1:0] info: 172.30.0.6 google.com A IN
+Dec 15 10:02:50 dnsmasq[41]: query[A] eypv6obvv-zl7bitvpurxefhq2l5zxj8.cdn.cobalto.test from 172.30.0.7
+15-Dec-2026 10:02:52.546 queries: client @0x7f8e631e60e0 172.30.0.8#49864 (node-185.mail.pulsar.test): query: node-185.mail.pulsar.test IN A + (172.30.0.3)
+[1797328972] unbound[1:0] info: 172.30.0.9 auth-627.eu-west.pulsar.test A IN
+Dec 15 10:02:55 dnsmasq[41]: query[A] auth-467.eu-west.cobalto.test from 172.30.0.6
+15-Dec-2026 10:02:56.360 queries: client @0x7f8e631e60e0 172.30.0.7#31454 (auth-307.us-west.pulsar.test): query: auth-307.us-west.pulsar.test IN A + (172.30.0.3)
+[1797328979] unbound[1:0] info: 172.30.0.8 kibana.nuvem.test A IN
+Dec 15 10:02:59 dnsmasq[41]: query[A] bb57fbeb55.catalog.cobalto.test from 172.30.0.9
+15-Dec-2026 10:03:00.472 queries: client @0x7f8e631e60e0 172.30.0.6#44132 (dg3gdhhclpu3e5.cdn.orbita.test): query: dg3gdhhclpu3e5.cdn.orbita.test IN A + (172.30.0.3)
+[1797328980] unbound[1:0] info: 172.30.0.7 registry-26.staging.orbita.test A IN
+Dec 15 10:03:02 dnsmasq[41]: query[A] discord.com from 172.30.0.8
+15-Dec-2026 10:03:04.779 queries: client @0x7f8e631e60e0 172.30.0.9#57787 (1iozhue3caqpy_xm.ap-south.catalog.orbita.test): query: 1iozhue3caqpy_xm.ap-south.catalog.orbita.test IN A + (172.30.0.3)
+[1797328984] unbound[1:0] info: 172.30.0.6 sentry-06.prod.brisa.test A IN
+Dec 15 10:03:06 dnsmasq[41]: query[A] 7e0c4000-2394.cdn.orbita.test from 172.30.0.7
+15-Dec-2026 10:03:08.782 queries: client @0x7f8e631e60e0 172.30.0.8#43382 (login.ap-south.auth.lumen.test): query: login.ap-south.auth.lumen.test IN A + (172.30.0.3)
+[1797328990] unbound[1:0] info: 172.30.0.9 github.com A IN
+Dec 15 10:03:13 dnsmasq[41]: query[A] auth-347.br-south.orbita.test from 172.30.0.6
+15-Dec-2026 10:03:15.667 queries: client @0x7f8e631e60e0 172.30.0.7#34170 (dlne5mluzvjdpj.cdn.orbita.test): query: dlne5mluzvjdpj.cdn.orbita.test IN A + (172.30.0.3)
+[1797328996] unbound[1:0] info: 172.30.0.8 aqqdv8hvthohgvro.t6p-kpshlwbkyft0.cdn.atlas.test A IN
+Dec 15 10:03:19 dnsmasq[41]: query[A] telemetry-08.dev.pulsar.test from 172.30.0.9
+15-Dec-2026 10:03:22.793 queries: client @0x7f8e631e60e0 172.30.0.6#54514 (dg3gdhhclpu3e5.cdn.orbita.test): query: dg3gdhhclpu3e5.cdn.orbita.test IN A + (172.30.0.3)
+[1797329003] unbound[1:0] info: 172.30.0.7 dg3gdhhclpu3e5.cdn.orbita.test A IN
+Dec 15 10:03:25 dnsmasq[41]: query[A] sentry-06.prod.brisa.test from 172.30.0.8
+15-Dec-2026 10:03:28.661 queries: client @0x7f8e631e60e0 172.30.0.9#57319 (sentry-09.dev.atlas.test): query: sentry-09.dev.atlas.test IN A + (172.30.0.3)
+[1797329008] unbound[1:0] info: 172.30.0.6 search.us-east.auth.brisa.test A IN
+Dec 15 10:03:30 dnsmasq[41]: query[A] fonts.gstatic.com from 172.30.0.7
+15-Dec-2026 10:03:32.315 queries: client @0x7f8e631e60e0 172.30.0.8#44086 (web.whatsapp.com): query: web.whatsapp.com IN A + (172.30.0.3)
+[1797329014] unbound[1:0] info: 172.30.0.9 7t72cy7lpzr3khne5ha.t.syncfeed.test TXT IN
+Dec 15 10:03:37 dnsmasq[41]: query[A] auth-307.us-west.pulsar.test from 172.30.0.6
+15-Dec-2026 10:03:40.552 queries: client @0x7f8e631e60e0 172.30.0.7#52138 (dfanqcgcpphvb7.cdn.brisa.test): query: dfanqcgcpphvb7.cdn.brisa.test IN A + (172.30.0.3)
+[1797329021] unbound[1:0] info: 172.30.0.8 e8ce33460633c1c40a380616.api.cobalto.test A IN
+Dec 15 10:03:44 dnsmasq[41]: query[A] telemetry-08.dev.pulsar.test from 172.30.0.9
+15-Dec-2026 10:03:45.774 queries: client @0x7f8e631e60e0 172.30.0.6#32778 (lwylyqdwrq74bexftx2q.t.syncfeed.test): query: lwylyqdwrq74bexftx2q.t.syncfeed.test IN TXT + (172.30.0.3)
+[1797329027] unbound[1:0] info: 172.30.0.7 ispy4jim2xd7xe5d6byuwjw4wiofvdco.t.syncfeed.test TXT IN
+Dec 15 10:03:49 dnsmasq[41]: query[A] tbqo36tiwlm74.t.syncfeed.test from 172.30.0.8
+15-Dec-2026 10:03:49.938 queries: client @0x7f8e631e60e0 172.30.0.9#54613 (eab5373aaa.cdn.atlas.test): query: eab5373aaa.cdn.atlas.test IN A + (172.30.0.3)
+[1797329030] unbound[1:0] info: 172.30.0.6 65ffa74ecb.catalog.lumen.test A IN
+Dec 15 10:03:52 dnsmasq[41]: query[A] login.ap-south.auth.lumen.test from 172.30.0.7
+15-Dec-2026 10:03:53.925 queries: client @0x7f8e631e60e0 172.30.0.8#36525 (kibana.nuvem.test): query: kibana.nuvem.test IN A + (172.30.0.3)
+[1797329034] unbound[1:0] info: 172.30.0.9 youtube.com A IN
+Dec 15 10:03:54 dnsmasq[41]: query[A] dlne5mluzvjdpj.cdn.orbita.test from 172.30.0.6
+15-Dec-2026 10:03:54.350 queries: client @0x7f8e631e60e0 172.30.0.7#45569 (fonts.gstatic.com): query: fonts.gstatic.com IN A + (172.30.0.3)
+[1797329034] unbound[1:0] info: 172.30.0.8 30455ad8d641a18bfd1810a7.us-east.metrics.atlas.test A IN
+Dec 15 10:03:57 dnsmasq[41]: query[A] registry-26.staging.orbita.test from 172.30.0.9
+15-Dec-2026 10:04:00.744 queries: client @0x7f8e631e60e0 172.30.0.6#48863 (4v7ftum44hafryzelocavj57v6du46kc.t.syncfeed.test): query: 4v7ftum44hafryzelocavj57v6du46kc.t.syncfeed.test IN TXT + (172.30.0.3)
+[1797329041] unbound[1:0] info: 172.30.0.7 auth-307.us-west.pulsar.test A IN
+Dec 15 10:04:04 dnsmasq[41]: query[A] auth-787.us-east.orbita.test from 172.30.0.8
+15-Dec-2026 10:04:07.509 queries: client @0x7f8e631e60e0 172.30.0.9#37994 (1df03116-0985.catalog.pulsar.test): query: 1df03116-0985.catalog.pulsar.test IN A + (172.30.0.3)
+[1797329048] unbound[1:0] info: 172.30.0.6 dlne5mluzvjdpj.cdn.orbita.test A IN

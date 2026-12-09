@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SixEyesDNS: demonstração</title>
+  <meta name="description" content="Detecção de tunelamento DNS com autoencoders, rodando no navegador.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>SixEyes<span>DNS</span></h1>
+    <p class="lead">Um autoencoder aprende como são os nomes de domínio <em>normais</em> e
+      mede o quanto um nome novo foge disso. O cálculo roda aqui no navegador:
+      nada do que você digita ou envia sai desta página.</p>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-tab="dominio">Testar domínio</button>
+      <button role="tab" aria-selected="false" data-tab="log">Analisar log</button>
+      <button role="tab" aria-selected="false" data-tab="sobre">Como funciona</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="dominio" role="tabpanel">
+      <form id="form-dominio" autocomplete="off">
+        <label for="entrada">Domínio</label>
+        <div class="row">
+          <input id="entrada" name="entrada" placeholder="ex.: google.com" spellcheck="false">
+          <button type="submit">Analisar</button>
+        </div>
+      </form>
+      <div class="examples" id="exemplos"></div>
+      <div id="resultado" class="compare" aria-live="polite"></div>
+      <p class="note" id="status-modelos">Carregando os modelos…</p>
+    </section>
+
+    <section id="log" role="tabpanel" hidden>
+      <p>Envie um log de <strong>dnsmasq</strong>, <strong>BIND9</strong> ou
+        <strong>Unbound</strong> (formatos misturados valem). As consultas são
+        deduplicadas por domínio, pontuadas e agrupadas por zona: um túnel costuma
+        gerar muitos subdomínios únicos sob a mesma zona.</p>
+      <div class="row">
+        <input type="file" id="arquivo" accept=".log,.txt,text/plain">
+        <button type="button" id="exemplo-log">Usar o log de exemplo</button>
+        <label class="inline">Modelo
+          <select id="modelo-log"></select>
+        </label>
+      </div>
+      <p class="note">O arquivo é lido localmente. Ainda assim, log real de DNS revela
+        navegação: prefira logs do laboratório ou anonimizados.</p>
+      <div id="resumo-log"></div>
+      <div class="tables">
+        <div>
+          <h3>Domínios, do mais suspeito ao menos</h3>
+          <table id="tabela-dominios"><thead><tr><th>Domínio</th><th>Consultas</th>
+            <th>Score</th><th>Veredito</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div>
+          <h3>Zonas</h3>
+          <table id="tabela-zonas"><thead><tr><th>Zona</th><th>Subdomínios</th>
+            <th>Suspeitos</th><th>Maior score</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div id="detalhe-log"></div>
+    </section>
+
+    <section id="sobre" role="tabpanel" hidden>
+      <h2>O que a página faz</h2>
+      <p>Cada domínio vira uma sequência de até 64 caracteres. O <strong>CharAE</strong>
+        comprime essa sequência num vetor de 16 números e tenta reconstruí-la. O
+        erro de reconstrução, medido como entropia cruzada por caractere e
+        padronizado pelos domínios normais da validação, é o <em>score</em>. Acima
+        do limiar P99, o domínio é sinalizado.</p>
+      <h2>Por que dois modelos</h2>
+      <p>Os dois têm a mesma arquitetura. O <strong>v2</strong> foi treinado só com
+        nomes do laboratório, que são fictícios; por isso estranha qualquer nome real.
+        O <strong>v3</strong> também viu nomes reais do ranking Tranco, divididos por
+        marca, e foi testado em marcas que nunca viu.</p>
+      <h2>Limites</h2>
+      <ul>
+        <li>O modelo vê só o nome: não vê resposta, volume, horário nem cliente.</li>
+        <li>Túneis que levam poucos dados por consulta podem passar despercebidos.</li>
+        <li>Hashes legítimos de CDN podem parecer suspeitos.</li>
+        <li>É um sinal para priorizar análise humana, não um bloqueador.</li>
+      </ul>
+      <p><a href="https://github.com/pessoa736/SixEyesDNS">Código, dados e avaliação no GitHub</a>
+        · trabalho da disciplina Aprendizado Profundo, UFRN, 2026.2.</p>
+    </section>
+  </main>
+
+  <footer>SixEyesDNS · Davi dos Santos Passos · inferência local em JavaScript, sem servidor</footer>
+  <script src="sixeyes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
