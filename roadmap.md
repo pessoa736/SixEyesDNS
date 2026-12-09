@@ -53,6 +53,8 @@ que mais informação para reconstruir ajuda a achar suspeitas (ver
   horas (o intervalo de reset do limite de uso), na branch `v3-nomes-reais`;
   a `master` e o site só mudam com o merge do autor.
 - do kanban do autor: memes e JJK limitados a 5% do treino.
+- uma função pretendida do modelo é ficar ligado a um DNS, lendo o log e
+  avisando o suporte; a demo estática simula isso (monitor ao vivo).
 
 ## Modelo v3: diagnóstico e plano (09/12/2026)
 
@@ -306,6 +308,12 @@ local (`./scripts/demo/gradio.sh`), que também passa a carregar o v3.
       domínio-pai numa janela (taxa de consultas, subdomínios únicos, rcode).
       É o caminho para os túneis de poucos bits por consulta (`short`,
       `dictionary`).
+- [ ] Serviço de alerta ao lado do resolvedor (`source/monitor.py`): acompanha
+      o log como o monitor da demo, usa o mesmo modelo e a mesma regra por zona
+      e manda o aviso para um canal do suporte (webhook do Discord ou do Slack,
+      ou e-mail). Antes, avaliar a regra de agregação com logs rotulados (taxa
+      de alertas falsos por hora e atraso até o alerta), porque hoje ela não é
+      medida. Substitui o antigo item do modo ao vivo para log do dnsmasq.
 
 ### 9. Despriorizado
 
@@ -321,7 +329,6 @@ Mantidos para registro; não bloqueiam a entrega.
 - [ ] Lista Tranco **filtrada** (Google Safe Browsing; exige conta gratuita).
 - [ ] Dataset gerado pelo laboratório Docker com o perfil `normal_tranco`
       (antigo dataset-v3 via gerador); o v3 offline do bloco 1 o substitui.
-- [ ] Modo ao vivo para log do dnsmasq.
 - [ ] Documentar a alternativa dentro da rede Docker se a porta do host não
       funcionar.
 
@@ -662,6 +669,11 @@ declara métricas sem teste independente.
 Prioridade: o `--replay` vem antes do modo ao vivo. A apresentação não pode
 depender de daemon Docker funcionando na sala; o replay com um log gravado é
 determinístico e reproduzível.
+
+- [x] Monitor ao vivo na página estática (09/12/2026): resolvedor simulado com
+      três cenários, regra de alerta por zona, aviso na tela e fila do suporte,
+      e acompanhamento do arquivo de log de um resolvedor real no Chrome e no
+      Edge (`web/monitor.js`, `tests/test_web_monitor.py`).
 
 ### Fase 5 — Relatório e apresentação
 
