@@ -197,7 +197,11 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
         for system, tag in systems:
             cells = [LABELS[system]]
             for metric, subset, _ in columns:
-                value = n.value(system, tag, metric, subset)
+                try:
+                    value = n.value(system, tag, metric, subset)
+                except KeyError:  # sistema ainda não avaliado
+                    cells.append("—")
+                    continue
                 text = n.num(value) if metric == "roc_auc" else n.pct(value)
                 spread = n.spread(system, metric, subset) if tag != "base" else None
                 if spread and spread[2] > 1:
@@ -220,8 +224,7 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
                       if spread and spread[2] > 1 else "Autoencoders: uma seed.")
         figure.text(0.05, 0.16, "Por domínio único, limiar P99 da validação. " + seeds_text,
                     fontsize=12, color=MUTED)
-        figure.text(0.05, 0.11, "Nenhum é estritamente melhor: CharAE e HybridAE trocam recall por FPR.",
-                    fontsize=14, color=INK)
+        figure.text(0.05, 0.11, compare(n, seed), fontsize=14, color=INK)
         finish(pdf, figure)
 
         # 7. demo
@@ -272,6 +275,23 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
                             fontsize=10, color=MUTED, va="top")
             finish(pdf, figure)
     return count[0]
+
+
+def compare(n: Numbers, seed: str) -> str:
+    """Frase CharAE × HybridAE tirada dos números, sem eleger "o melhor modelo"."""
+    try:
+        char = (n.value("lexical", seed, "recall", "suspeitas_laboratorio"),
+                n.value("lexical", seed, "fpr", "normais_tranco"))
+        hyb = (n.value("hybrid", seed, "recall", "suspeitas_laboratorio"),
+               n.value("hybrid", seed, "fpr", "normais_tranco"))
+    except KeyError:
+        return "Os autoencoders de caracteres encontram muito mais túneis que os baselines."
+    if char[0] >= hyb[0] and char[1] > hyb[1]:
+        return "CharAE encontra mais túneis; HybridAE erra menos em nomes reais. Há uma troca, não um vencedor."
+    if hyb[0] >= char[0] and hyb[1] > char[1]:
+        return "HybridAE encontra mais túneis; CharAE erra menos em nomes reais. Há uma troca, não um vencedor."
+    leader = "CharAE" if char[0] >= hyb[0] else "HybridAE"
+    return f"Nesta seed, o {leader} tem mais recall e não mais falsos positivos que o outro autoencoder."
 
 
 def pairs(figures):
