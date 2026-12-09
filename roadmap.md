@@ -179,11 +179,14 @@ v3 citado só como próximo passo.
       segunda. Teste da propriedade *blind spot*: trocar o caractere *i* não
       muda a saída *i*. Score: surpresa total em bits; a média e a janela
       entram na ablação.
-- [ ] Treinar no v3 com **seeds 42, 43 e 44** o BlindSpotAE e o CharAE (o 2×2
-      arquitetura × dados contra o v2), e HybridAE e DenseAE com a seed 42.
-      `--fresh`, `HSA_OVERRIDE_GFX_VERSION=10.3.0`, temperatura da GPU sob
-      vigilância (chegou a 87 °C no *hotspot* em 09/12). Substitui o antigo
-      item de repetir o treino com várias seeds.
+- [ ] Treinar no v3, numa **fila única** em segundo plano para a GPU não ficar
+      parada entre sessões, nesta ordem: BlindSpotAE com seeds 42, 43 e 44
+      (minutos cada); CharAE seed 42 (horas: cerca de 3 a 5 s/época com
+      30 mil nomes); HybridAE e DenseAE seed 42; CharAE seeds 43 e 44 só se
+      couberem antes de sábado 12/12, 18h. Isso fecha o 2×2 arquitetura × dados
+      contra o v2. `--fresh`, `HSA_OVERRIDE_GFX_VERSION=10.3.0`, temperatura da
+      GPU sob vigilância (87 °C no *hotspot* em 09/12). Substitui o antigo item
+      de repetir o treino com várias seeds.
 - [ ] **Go/no-go do v3** (até 12/12, 23h59): adotar se, na média das seeds e
       com o limiar P99, o FPR em marcas do Tranco nunca vistas for ≤ 2%, o
       recall nos enxertos ≥ 0,95 e o recall nas suspeitas do laboratório ≥
