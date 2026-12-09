@@ -66,29 +66,28 @@ visto, como `google.com`, é mal reconstruído do começo ao fim, seja ele natur
 ou aleatório: o modelo é um detector de **novidade**, não de **aleatoriedade**.
 Por isso 99,9% dos nomes do Tranco são sinalizados (medido em 24/11).
 
-Duas mudanças atacam isso, uma em cada metade do problema:
+Foram testadas as duas metades do problema, separadas:
 
-1. **Dados definem o normal:** os normais de treino passam a incluir nomes
-   reais (Tranco), divididos por **marca** (`google.com` e `google.com.br` no
-   mesmo split), para medir em marcas nunca vistas.
-2. **Arquitetura e score definem o suspeito:** um autoencoder **mascarado**
-   (*blind-spot*, como no Noise2Void e em Laine et al. 2019) reconstrói cada
-   caractere a partir só dos vizinhos, sem vê-lo. Ele aprende a estatística
-   local dos nomes, que generaliza para nomes novos, e não pode copiar a
-   entrada. O score é a **surpresa total** do nome (soma da entropia cruzada
-   por caractere, em bits): um túnel precisa carregar informação, e
-   informação, no sentido de Shannon, é surpresa. Nome famoso carrega poucos
-   bits; payload carrega muitos.
+1. **Dados:** os normais de treino passam a incluir nomes reais (Tranco),
+   divididos por **marca** (`google.com` e `google.com.br` no mesmo split),
+   para medir em marcas nunca vistas.
+2. **Arquitetura e score:** um autoencoder **mascarado** (*blind-spot*, como
+   no Noise2Void e em Laine et al. 2019) reconstrói cada caractere só pelos
+   vizinhos, sem vê-lo, com o score como **surpresa total** do nome (soma da
+   entropia cruzada por caractere, em bits).
 
-### Prévia (não versionada, uma seed, early stopping curto)
+### Prévia (não versionada, uma seed)
 
 Scripts e saídas fora do repositório, em `~/.hermes/sixeyes-v3/`
-(`proto_v3.py`, `proto_rescore.py`, `proto_out/`). Split por marca:
-17.969 nomes do Tranco no treino, 5.916 na validação, 6.113 de teste nunca
-vistos (ranks 1 a 30.000), 213 deles no top-1000, mais 3.000 da cauda (ranks
-50.001 a 100.000). "Enxerto" = as suspeitas do teste com a zona trocada por um
-domínio real não visto (TLD real, para o TLD não virar atalho). Limiar P99 dos
-normais da validação de cada regime.
+(`proto_v3.py`, `proto_rescore.py`, `proto_charae_full.py`, `proto_out/`,
+`charae_mix_full/`). Split por marca: 17.969 nomes do Tranco no treino, 5.916
+na validação, 6.113 de teste nunca vistos (ranks 1 a 30.000), 213 deles no
+top-1000, mais 3.000 da cauda (ranks 50.001 a 100.000). "Enxerto" = as
+suspeitas do teste com a zona trocada por um domínio real não visto (TLD real,
+para o TLD não virar atalho). Limiar P99 dos normais da validação de cada
+regime. O CharAE com Tranco usou o `source.train` do repositório (3.000 épocas
+no máximo, paciência 200; parou na época 464, melhor na 264); os blind-spot
+usaram paciência 30.
 
 | Sistema | FPR Tranco não visto | FPR top-1000 | Recall lab | Recall enxerto | Famosos aceitos |
 |---|---:|---:|---:|---:|---:|
@@ -96,34 +95,42 @@ normais da validação de cada regime.
 | DenseAE v2 (checkpoint atual) | 44,0% | 43,2% | 0,310 | 0,313 | 10/20 |
 | Blind-spot, só laboratório, soma | 97,8% | 93,4% | 0,950 | 1,000 | 0/20 |
 | Blind-spot, lab + Tranco, média | 1,3% | 0,0% | 0,413 | 0,549 | 19/20 |
-| **Blind-spot, lab + Tranco, soma** | **0,9%** | **0,0%** | **0,869** | **0,989** | **20/20** |
+| Blind-spot, lab + Tranco, soma | 0,9% | 0,0% | 0,869 | 0,989 | 20/20 |
+| **CharAE, lab + Tranco, score do repositório** | **0,9%** | **0,0%** | **0,949** | **0,987** | **20/20** |
 
 Leitura, ainda como hipótese:
 
-- **só a arquitetura não resolve** (blind-spot só com o laboratório recusa
-  93% a 98% dos nomes reais); **só os dados com o score médio** aceitam os
-  nomes reais mas perdem metade das suspeitas;
-- dados reais **e** surpresa total resolvem os dois lados na prévia;
-- o limiar fica em cerca de **77 bits**: o detector enxerga túneis que
-  carregam mais do que isso por consulta. Os falsos negativos são das famílias
-  `short` (85), `dictionary` (55) e `hex` de 16 caracteres (31), que levam
-  poucos bits por consulta. Abaixo disso só agregando consultas por zona ao
-  longo do tempo (item do bloco 8);
-- os falsos positivos em nomes reais são punycode (`xn--`), nomes longos
-  concatenados, hashes hexadecimais e nomes com cara de DGA;
-- falta o CharAE **retreinado** com lab + Tranco (o 2×2 completo):
-  `source.train --mode lexical` sobre `~/.hermes/sixeyes-v3/splits_mix`,
-  rodando desde 09/12 19h (saída em `~/.hermes/sixeyes-v3/charae_mix_full`).
+- **o que resolve são os dados.** O CharAE atual, sem mudar uma linha da
+  arquitetura nem do score, retreinado com nomes reais aceita os 20 famosos e
+  tem o mesmo FPR do melhor blind-spot com recall maior (0,949 contra 0,869;
+  `dictionary` e `hex` em 1,00). O diagnóstico do gargalo vale para o v2
+  treinado só no laboratório; com nomes diversos no treino, o gargalo aprende
+  padrões gerais;
+- **só a arquitetura não resolve:** o blind-spot só com o laboratório recusa
+  93% a 98% dos nomes reais;
+- o blind-spot deixa uma leitura útil para o texto: com score médio ele perde
+  metade das suspeitas, com a soma não. O limiar da soma fica em cerca de **77
+  bits**, e os falsos negativos dele são das famílias que levam poucos bits por
+  consulta (`short`, `dictionary`, `hex` de 16 caracteres). No CharAE com
+  Tranco, o que escapa é sobretudo `short` (recall 0,76);
+- com nomes reais o CharAE sobreajusta cedo: a perda de validação sobe depois
+  da época 264 enquanto a de treino continua caindo; o early stopping segura;
+- os falsos positivos em nomes reais do blind-spot são punycode (`xn--`), nomes
+  longos concatenados, hashes hexadecimais e nomes com cara de DGA (os do
+  CharAE ainda não foram listados).
 
-Nada disso vai para o README antes do bloco 1, com o pipeline do repositório,
-três seeds e early stopping completo.
+**Decisão de plano (09/12, depois do CharAE completo):** a solução mais simples
+vence. O v3 mantém as arquiteturas do v2 e troca os **dados**; o BlindSpotAE
+vira comparação opcional, no fim da fila do bloco 1. Nada disso vai para o
+README antes do bloco 1, com o pipeline do repositório e várias seeds.
 
 ### Decisões pendentes do autor
 
 Responder por número. Sem resposta, as sessões automáticas seguem o padrão.
 
-1. Adotar o BlindSpotAE com surpresa total como modelo principal se o go/no-go
-   do bloco 1 passar. **Padrão: sim.**
+1. Adotar como v3 o CharAE e o HybridAE do v2 **retreinados com nomes reais**
+   se o go/no-go do bloco 1 passar, com o BlindSpotAE só como comparação
+   opcional. **Padrão: sim.**
 2. Manter os nomes do Tranco fora do Git (versionar só contagens, ID da lista,
    sha256 e o script que baixa). **Padrão: sim.**
 3. Ativar o GitHub Pages do repositório com origem GitHub Actions para a demo
@@ -170,23 +177,21 @@ v3 citado só como próximo passo.
       versionado só o `summary.json` com contagens, ID da lista e sha256.
       Metadados de auditoria em arquivo separado das features (antigo item de
       separar features e metadados).
-- [ ] `BlindSpotAE` em `source/models.py` (modo `masked`, arquitetura
-      `blind-spot-v1`): embedding, duas pilhas causais dilatadas (esquerda e
-      direita) feitas como deslocamento + `Linear`, gargalo de 16 por posição.
-      Na prévia, a versão com `nn.Conv1d` dilatada levou 17 s/época (GPU
-      dividida com outro treino) e a versão com `Linear`, 1 s/época sozinha:
-      comparação não controlada, mas a diferença basta para ficar com a
-      segunda. Teste da propriedade *blind spot*: trocar o caractere *i* não
-      muda a saída *i*. Score: surpresa total em bits; a média e a janela
-      entram na ablação.
 - [ ] Treinar no v3, numa **fila única** em segundo plano para a GPU não ficar
-      parada entre sessões, nesta ordem: BlindSpotAE com seeds 42, 43 e 44
-      (minutos cada); CharAE seed 42 (horas: cerca de 3 a 5 s/época com
-      30 mil nomes); HybridAE e DenseAE seed 42; CharAE seeds 43 e 44 só se
-      couberem antes de sábado 12/12, 18h. Isso fecha o 2×2 arquitetura × dados
-      contra o v2. `--fresh`, `HSA_OVERRIDE_GFX_VERSION=10.3.0`, temperatura da
-      GPU sob vigilância (87 °C no *hotspot* em 09/12). Substitui o antigo item
-      de repetir o treino com várias seeds.
+      parada entre sessões, nesta ordem: CharAE com seeds 42, 43 e 44 (cerca
+      de 25 min cada: na prévia parou na época 464 a 3,3 s/época); HybridAE
+      com seeds 42, 43 e 44; DenseAE seed 42. `--fresh`,
+      `HSA_OVERRIDE_GFX_VERSION=10.3.0`, temperatura da GPU sob vigilância (87
+      °C no *hotspot* em 09/12). Substitui o antigo item de repetir o treino com
+      várias seeds e o de comparar CharAE e HybridAE com várias seeds.
+- [ ] Opcional, só depois da fila acima: `BlindSpotAE` em `source/models.py`
+      (modo `masked`, arquitetura `blind-spot-v1`; código da prévia em
+      `~/.hermes/sixeyes-v3/proto_v3.py`): pilhas causais dilatadas feitas como
+      deslocamento + `Linear` (a `nn.Conv1d` dilatada levou 17 s/época na
+      prévia, com a GPU dividida, contra 1 s/época sozinha da versão com
+      `Linear`; comparação não controlada), teste da propriedade *blind spot*
+      e score em bits, para fechar o 2×2 arquitetura × dados com o pipeline do
+      repositório.
 - [ ] **Go/no-go do v3** (até 12/12, 23h59): adotar se, na média das seeds e
       com o limiar P99, o FPR em marcas do Tranco nunca vistas for ≤ 2%, o
       recall nos enxertos ≥ 0,95 e o recall nas suspeitas do laboratório ≥
@@ -201,7 +206,7 @@ v3 citado só como próximo passo.
       1%), **alertas por 10 mil consultas** em prevalências realistas,
       **intervalos de confiança** (Wilson para proporções; bootstrap agrupado
       por domínio, 1.000 reamostragens, para AUC), **média ± desvio entre
-      seeds** e **McNemar pareado** CharAE × BlindSpotAE no mesmo teste.
+      seeds** e **McNemar pareado** CharAE v3 × HybridAE v3 no mesmo teste.
 - [ ] `source/external_check.py` passa a avaliar o v3 e os enxertos, com o
       controle que reproduz o `metrics.csv`.
 
@@ -209,14 +214,14 @@ v3 citado só como próximo passo.
 
 - [ ] Um módulo de figuras com estilo único (paleta Okabe-Ito, a mesma cor por
       sistema em todas as figuras, fonte ≥ 11 pt no projetor, título que diz a
-      conclusão), uma figura por pergunta: pipeline v3; arquiteturas com o
-      BlindSpotAE; curvas de treino de todas as seeds; ROC com FPR em escala
-      log e PR; distribuições de score com o limiar (normais do lab, Tranco,
-      suspeitas, enxertos); FPR em nomes reais antes × depois, com IC; recall
-      por família com IC; recall × FPR por limiar com o P99 marcado; alertas
-      por 10 mil consultas × prevalência; mapa de surpresa por caractere
-      (`google.com` × payload); espaço latente; matrizes de confusão; LOFO;
-      ablação da agregação do score; variância entre seeds.
+      conclusão), uma figura por pergunta: pipeline v3; arquiteturas (com o
+      BlindSpotAE, se ele for treinado); curvas de treino de todas as seeds; ROC
+      com FPR em escala log e PR; distribuições de score com o limiar (normais
+      do lab, Tranco, suspeitas, enxertos); FPR em nomes reais antes × depois,
+      com IC; recall por família com IC; recall × FPR por limiar com o P99
+      marcado; alertas por 10 mil consultas × prevalência; mapa de surpresa por
+      caractere (`google.com` × payload); espaço latente; matrizes de confusão;
+      LOFO; ablação da agregação do score; variância entre seeds.
 - [ ] `doc/figuras.md` gerado: cada figura com legenda e o CSV de onde vêm os
       números; teste que falha se alguma figura de `doc/figures/` ou
       `results/**` não aparecer no README **e** na apresentação.
@@ -229,12 +234,13 @@ local (`./scripts/demo/gradio.sh`), que também passa a carregar o v3.
 - [ ] `python -m source.export_web`: pesos em JSON (float32 em base64),
       vocabulário, limiar e estatísticas do score de cada modelo exportado.
 - [ ] `web/` em HTML e JavaScript puros, sem dependência: normalização e
-      tokenização portadas de `source/features.py`; inferência do BlindSpotAE
-      v3 e do CharAE v2 lado a lado (antes × depois); mapa de surpresa por
-      caractere; aba **Analisar log** (antigo item da aba de log no Gradio):
-      upload local de `.log`/`.txt` dnsmasq, BIND9 ou Unbound, tabela
-      deduplicada por domínio e agregada por zona, ordenada pelo score. O log
-      **não sai do navegador**, o que resolve a questão de privacidade do Space.
+      tokenização portadas de `source/features.py`; inferência do CharAE v2 e do
+      CharAE v3 lado a lado (mesma rede, dados diferentes: antes × depois); mapa
+      de surpresa por caractere; aba **Analisar log** (antigo item da aba de log
+      no Gradio): upload local de `.log`/`.txt` dnsmasq, BIND9 ou Unbound,
+      tabela deduplicada por domínio e agregada por zona, ordenada pelo score. O
+      log **não sai do navegador**, o que resolve a questão de privacidade do
+      Space.
 - [ ] Teste de paridade Python × JavaScript (node) em 200 domínios:
       |score_js − score_py| < 1e-4.
 - [ ] `.github/workflows/pages.yml` publicando `web/` e Pages ativado com origem
@@ -246,16 +252,17 @@ local (`./scripts/demo/gradio.sh`), que também passa a carregar o v3.
 
 - [ ] Reescrever com o v3 (ou o v2, se o ponto de corte cair): introdução,
       técnicas, resultados com análise crítica, conclusões e referências novas
-      (Vincent et al. 2008; Krull et al. 2019; Laine et al. 2019; He et al.
-      2022; Le Pochat et al. 2019). Todas as figuras: as principais no corpo e
-      as demais em blocos `<details>`. Números conferidos célula a célula contra
+      (Vincent et al. 2008 para o autoencoder com ruído; Krull et al. 2019 e
+      Laine et al. 2019 só se o BlindSpotAE entrar; Le Pochat et al. 2019).
+      Todas as figuras: as principais no corpo e as demais em blocos
+      `<details>`. Números conferidos célula a célula contra
       `results/evaluation/metrics.csv` (tolerância 5e-5). Link para a demo.
 
 ### 6. Apresentação (≤ 10 minutos)
 
 - [ ] `source/slides.py`: gera `doc/apresentacao.pdf` (Matplotlib, 16:9) lendo os
-      números de `results/`: **8 slides** (título; problema; dados; modelos e o
-      score em bits; resultado no laboratório; nomes reais antes × depois;
+      números de `results/`: **8 slides** (título; problema; dados, com os nomes
+      reais; modelos; resultado no laboratório; nomes reais antes × depois;
       demo; limites e conclusões) e um **apêndice** com todas as figuras, só
       para perguntas.
 - [ ] Reescrever `doc/roteiro-apresentacao.md`: fala por slide com tempo
@@ -295,7 +302,6 @@ local (`./scripts/demo/gradio.sh`), que também passa a carregar o v3.
       NPAD; jobs 2247654 e 2247952) com várias seeds por backend. Nenhum texto
       deve apontar o backend como causa.
 - [ ] Avaliar mais de um split para medir a sensibilidade aos cortes.
-- [ ] Comparar o HybridAE com várias seeds (o bloco 1 só faz a seed 42 dele).
 - [ ] Ramo com informação que não deriva do nome: comportamento por cliente e
       domínio-pai numa janela (taxa de consultas, subdomínios únicos, rcode).
       É o caminho para os túneis de poucos bits por consulta (`short`,
