@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from source import real_names, report_figures, robustness
+from source import real_names, report_figures, robustness, slides
 
 
 def test_every_figure_is_written(
@@ -28,3 +28,14 @@ def test_every_figure_is_written(
             "operating-curve-charae-v3.png", "recall-by-family-charae-v3.png",
             "character-errors.png", "training-v3.png"} <= names
     assert all(path.stat().st_size > 10_000 for path in written)
+    pages = slides.build(tmp_path / "slides.pdf", evaluation, tmp_path / "summary.json"
+                         if (tmp_path / "summary.json").is_file() else _summary(tmp_path, splits),
+                         Path(__file__).resolve().parent.parent)
+    assert pages >= 9 and (tmp_path / "slides.pdf").stat().st_size > 50_000
+
+
+def _summary(tmp_path: Path, splits: Path) -> Path:
+    import json
+    path = tmp_path / "summary.json"
+    path.write_text(json.dumps({"splits": {"train": {"real_domains": 70}}}), encoding="utf-8")
+    return path
