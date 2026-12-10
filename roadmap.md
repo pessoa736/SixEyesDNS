@@ -15,7 +15,7 @@ O requisito acadêmico está em
 
 ## Estado atual
 
-Atualizado em 09/12/2026, 22h. A `master` tem o v3 desde o merge da PR #3 pelo
+Atualizado em 09/12/2026, 23h50. A `master` tem o v3 desde o merge da PR #3 pelo
 autor (`89fab27`): dataset-v3 com nomes reais do Tranco, avaliação por
 subconjunto com intervalos de confiança e baselines, figuras novas, README
 reescrito com blocos gerados, slides gerados, roteiro de 8 slides e demo
@@ -25,13 +25,12 @@ estática com monitor ao vivo. A demo responde em
 
 O que falta para a entrega:
 
-- os cinco blocos gerados do README (`destaque`, `dados-v3`, `antes-depois`,
-  `tabela-v3`, `galeria`) estão **vazios na `master`**: saem de
-  `results/evaluation-v3/`, que só existe depois da fila de treinos (bloco 1) e
-  da avaliação final (bloco 2);
+- o README novo, no formato de trabalho da disciplina e com todos os números do
+  v3, está na branch `v3-fechamento` (PR #4); na `master`, os blocos gerados
+  seguem vazios até o merge;
 - o `doc/apresentacao.pdf` da `master` ainda é o de 03/12 (bloco 6);
-- a suíte da `master` tem **1 falha** que depende da ordem dos testes: 309
-  passam, 1 falha, 1 é pulado (medido em 09/12, 22h; bloco 0);
+- a suíte da `master` tem 1 falha que depende da ordem dos testes; na
+  `v3-fechamento`, corrigida, passam os 315 testes (09/12, 23h50);
 - a [análise crítica do v3](#análise-crítica-do-v3-09122026) achou limites que
   precisam entrar no texto, nas figuras e no roteiro antes da apresentação
   (blocos 2, 3, 5 e 6).
@@ -42,10 +41,10 @@ O que falta para a entrega:
 |---|---|---|
 | 1 — Estrutura e schema | concluída | — |
 | 2 — Dados | dataset-v2 versionado; dataset-v3 montado, fora do Git, com `summary.json` versionado | v4 com subdomínios (bloco 8) |
-| 3 — Modelos, treino e avaliação | v2 concluída; v3 com a seed 42 dos três modos, seeds 43 e 44 na fila | blocos 1 e 2 |
+| 3 — Modelos, treino e avaliação | v2 e v3 concluídas: sete checkpoints do v3, avaliação final versionada | ablação de λ no v3 (bloco 8) |
 | 4 — Demonstração | página estática com monitor ao vivo no Pages; Gradio local | regra de alerta não avaliada (bloco 8) |
-| 5 — Relatório e apresentação | README, slides e roteiro do v3 na `master`, sem os números finais | blocos 3, 5, 6 e 7 |
-| 6 — Robustez | seeds do v3 em andamento; análise crítica feita | blocos 1, 2 e 8 |
+| 5 — Relatório e apresentação | README final na PR #4; slides e roteiro sem os números finais | blocos 3, 6 e 7 |
+| 6 — Robustez | três seeds do v3 e análise crítica medida | bloco 8 |
 
 ## Decisões do autor
 
@@ -78,6 +77,11 @@ que mais informação para reconstruir ajuda a achar suspeitas (ver
   mudar, e que tudo dela entrasse neste roadmap: seção [Análise crítica do
   v3](#análise-crítica-do-v3-09122026), itens nos blocos 0 a 8 e decisões 8 a
   11.
+- o README foi refeito tomando como base o de um colega da mesma disciplina
+  (<https://github.com/Ursineblock/Projeto-deep-learning>): cabeçalho com
+  disciplina, categoria, autor e matrícula; seções numeradas; tabelas por modelo
+  e por família; análise crítica em pontos; limitações; conclusão; reprodução;
+  demonstração; estrutura do repositório.
 
 ## Modelo v3: diagnóstico e plano (09/12/2026)
 
@@ -151,8 +155,10 @@ README antes do bloco 1, com o pipeline do repositório e várias seeds.
 
 ### Análise crítica do v3 (09/12/2026)
 
-Medições não versionadas com o CharAE v3 seed 42, o único treino pronto, e o
-limiar do checkpoint (2,596). Scripts em `~/.hermes/sixeyes-v3/analise/`. As
+Medições com o CharAE v3 seed 42 e o limiar do checkpoint (2,596). Primeiro em
+prévia não versionada; desde `ba0bad7`, os estratos, o `infra_check` e a
+comparação com limiar nos nomes reais estão em `results/evaluation-v3/` e no
+README, com as três seeds. A tabela abaixo já usa os números versionados. Scripts em `~/.hermes/sixeyes-v3/analise/`. As
 seeds 43 e 44 podem mudar os números; cada item abaixo diz em que bloco a
 medição vira módulo versionado.
 
@@ -167,11 +173,11 @@ cara de nome de máquina:
 | Nomes reais do teste | Nomes | FPR |
 |---|---:|---:|
 | todos | 6.106 | 1,3% |
-| 20 a 30 caracteres | 240 | 12,5% |
+| 20 a 29 caracteres | 240 | 12,5% |
 | mais de 30 caracteres | 5 | 5 de 5 |
 | 3 ou mais dígitos | 85 | 23,5% |
-| hífen no primeiro rótulo | 488 | 3,5% |
-| 2 ou mais hífens no primeiro rótulo | 50 | 26,0% |
+| hífen no primeiro rótulo, fora do punycode | 479 | 1,9% |
+| 2 ou mais hífens no primeiro rótulo, fora do punycode | 41 | 12,2% |
 | punycode (`xn--`) | 9 | 8 de 9 |
 
 **2. Formatos de infraestrutura real são sinalizados.** Dezoito nomes montados a
@@ -275,27 +281,11 @@ v3 citado só como próximo passo.
 
 ### 0. Consertar a `master`
 
-- [ ] **Antes da entrega.** `source/report_figures.py` muda o `plt.rcParams`
-      global ao ser importado (fontes e `axes.titlelocation: left`): toda figura
-      feita depois no mesmo processo herda o estilo, e
-      `tests/test_plots.py::test_draw_confusion_matrix_shows_counts_and_percentages_per_real_class`
-      falha quando roda depois de `tests/test_report_figures.py`, porque o
-      título vai para a esquerda e `get_title()` volta vazio. Aplicar o estilo
-      com `plt.rc_context` só dentro das funções de figura e testar que importar
-      o módulo não muda o `rcParams`. Erro introduzido em `6922a59`.
 - [ ] Apagar `oryx-build-commands.txt` (artefato do Codespaces) se o autor
       confirmar que não usa (decisão 6).
 
 ### 1. Dataset-v3 e modelo v3 (GPU)
 
-- [ ] Treinar no v3 numa **fila única**, um treino por vez na GPU: CharAE e
-      HybridAE com as seeds 42, 43 e 44 e DenseAE com a seed 42, `--fresh`,
-      `HSA_OVERRIDE_GFX_VERSION=10.3.0`, temperatura sob vigilância. **Feitos
-      (09/12, status 0):** lexical-s42 (early stopping na época 394), hybrid-s42
-      e semantic-s42. **Em andamento:** lexical-s43, relançado às 21h28 como
-      unidade do systemd do usuário (`sixeyes-fila`), depois de a fila morrer às
-      20h38 junto com o shell da sessão. Faltam hybrid-s43, lexical-s44 e
-      hybrid-s44; pelos tempos da seed 42, termina perto das 23h30 de 09/12.
 - [ ] Opcional, só depois da fila acima: `BlindSpotAE` em `source/models.py`
       (modo `masked`, arquitetura `blind-spot-v1`; código da prévia em
       `~/.hermes/sixeyes-v3/proto_v3.py`): pilhas causais dilatadas feitas como
@@ -304,44 +294,15 @@ v3 citado só como próximo passo.
       `Linear`; comparação não controlada), teste da propriedade *blind spot* e
       score em bits, para fechar o 2×2 arquitetura × dados com o pipeline do
       repositório.
-- [ ] **Go/no-go do v3** (até 12/12, 23h59): adotar se, na média das seeds e com
-      o limiar P99, o FPR em marcas do Tranco nunca vistas for ≤ 2%, o recall
-      nos enxertos ≥ 0,95 e o recall nas suspeitas do laboratório ≥ 0,80.
-      Registrar a decisão aqui e em `results/evaluation-v3/`. A análise crítica
-      não muda o critério, mas o texto tem de dizer para qual população o FPR
-      vale: domínios registráveis do top-30.000.
 
 ### 2. Avaliação e métricas (CPU)
 
-- [ ] Avaliação final quando a fila terminar: `python -m source.robustness` com
-      todas as seeds, saída em `results/evaluation-v3/`, versionada num commit
-      `data:`. Dela saem o README, os slides e o go/no-go.
-- [ ] **Antes da entrega.** Recall a FPR fixo **nos nomes reais**: em
-      `system_rows`, calibrar o corte no quantil dos `normal_tranco` da
-      validação (0,1%, 0,5% e 1%) e relatar o recall do laboratório e dos
-      enxertos e o FPR realizado nos reais do teste, para os autoencoders e os
-      baselines. Passa a ser a comparação principal com os baselines (prévia na
-      análise crítica).
-- [ ] **Antes da entrega.** FPR nos nomes reais por estrato, com Wilson: faixa
-      de comprimento, 3 ou mais dígitos, hífens no primeiro rótulo, punycode e
-      número de rótulos. Linhas novas no `robustness.csv`, com `subset` próprio.
-- [ ] **Antes da entrega.** `source/infra_check.py`, no molde do
-      `external_check.py`: lista versionada de nomes no formato de serviços
-      reais, montados de formatos públicos e rotulados assim (reversas fora do
-      laboratório, `_dmarc`, SRV, CDNs, nuvem, listas de bloqueio, antivírus por
-      DNS), mais nomes da UFRN e os casos da demonstração; score e veredito por
-      checkpoint em `results/evaluation-v3/infra_check.csv`;
-      `tests/test_infra_check.py`. Os nomes não vêm do Tranco, então podem ser
-      versionados.
 - [ ] `source/external_check.py` com o v3: o top-2000 do Tranco mistura marcas
       do treino do v3 (split por marca), então só vale restrito às marcas do
       teste. Decidir se o `robustness.py` e o `infra_check.py` o substituem.
 
 ### 3. Gráficos refeitos
 
-- [ ] Figuras finais com todas as seeds (`python -m source.report_figures` e
-      `source.doc_figures` se o pipeline mudar), revisadas em grade no navegador
-      e versionadas.
 - [ ] **Antes da entrega.** Figura do FPR nos nomes reais por forma do nome
       (estratos do bloco 2) e figura do `infra_check` (score de cada formato
       contra o limiar), registradas em `source/figure_index.py`.
@@ -353,27 +314,20 @@ v3 citado só como próximo passo.
 
 ### 4. Demonstração estática (GitHub Pages)
 
-- [ ] Depois da avaliação final, conferir se a seed 42 continua representativa,
-      perto da média das seeds; se não, reexportar a seed mais próxima da média
-      (`python -m source.export_web`) e republicar com
-      `./scripts/demo/publish-pages.sh origin/master`.
+Nada em aberto antes da entrega: a seed 42 exportada é representativa das três.
 
 ### 5. README (o trabalho escrito)
 
-- [ ] Preencher os blocos gerados com a avaliação final (`python -m
-      source.readme_blocks`; o `--check` roda na suíte) e levar à `master` por
-      PR.
-- [ ] **Antes da entrega.** Análise crítica com números, só dos CSV do bloco 2:
-      a população do FPR (domínios registráveis do top-30.000), os estratos e o
-      `infra_check`, os artefatos do laboratório (FPR 0 nos normais do
-      laboratório, `dictionary` com recall 1,000, enxertos com payload
-      repetido), a precisão esperada a 0,1% de prevalência e a regra por zona
-      não avaliada. Tirar o FPR do laboratório dos destaques.
+Nada em aberto: o README final está na PR #4; a `master` muda com o merge.
 
 ### 6. Apresentação (≤ 10 minutos)
 
 - [ ] Gerar `doc/apresentacao.pdf` com os números finais (`python -m
-      source.slides`), revisar página a página e versionar.
+      source.slides`), revisar página a página e versionar. Antes, levar para o
+      `compare()` dos slides a regra do README: diferença de FPR menor que o
+      desvio entre seeds é a mesma faixa, não uma troca. Hoje o slide diria que
+      o HybridAE erra menos em nomes reais, com 1,2% contra 1,3%. Os slides
+      também precisam contar o resultado do híbrido no v3.
 - [ ] **Antes da entrega.** Slide 8, de limites: a população do FPR e um exemplo
       de formato de infraestrutura sinalizado. No roteiro: a resposta para
       `www.ect.ufrn.br` (decisão 9) e as perguntas "funciona numa rede de
@@ -463,6 +417,11 @@ v3 citado só como próximo passo.
 - [ ] Metadados de auditoria do dataset-v3 em arquivo separado das features
       (resto do item do dataset-v3): hoje ficam na mesma linha, e só o assert de
       `FEATURE_COLUMNS` impede o uso.
+- [ ] **Ablação de λ no v3.** Retreinar o HybridAE com λ = 0, 0,25 e 4 nas três
+      seeds para separar o efeito da soma no score do efeito do treino conjunto
+      do encoder: no v3 o HybridAE perdeu cerca de 20 pontos de recall para o
+      CharAE com FPR na mesma faixa (ver [Hipótese do
+      híbrido](#hipótese-do-híbrido)).
 
 ### 9. Despriorizado
 
@@ -515,6 +474,17 @@ seed, um split — ver blocos 1 e 8 para variância):
 - **Limites desta leitura:** uma seed, um split, um checkpoint por modo. Os
   blocos 1, 2 e 8 listam o que falta para uma conclusão robusta (múltiplas
   seeds e splits, intervalo de confiança).
+
+**Resultado no dataset-v3** (09/12/2026, três seeds, todas com early stopping;
+números em `results/evaluation-v3/`): a vantagem do v2 não se repetiu. No
+próprio P99, o HybridAE encontra 76,9% ± 3,7% dos túneis do laboratório contra
+97,5% ± 0,6% do CharAE, com FPR em nomes reais na mesma faixa, 1,2% ± 0,2%
+contra 1,3% ± 0,1%; o McNemar pareado dá p < 1e-90 nas três seeds. Com o limiar
+calibrado para 0,1% de FPR nos nomes reais, o HybridAE fica abaixo até da
+entropia. O DenseAE, que só vê os 42 atributos, encontra 11,5% dos túneis no
+próprio P99: com nomes reais no normal, os atributos quase não separam as
+classes. Se a perda do HybridAE vem da soma do erro numérico no score ou do
+treino conjunto, só a ablação de λ no v3 (bloco 8) dirá.
 
 Histórico desta hipótese: o dataset-v1 (9.911 registros, 100% das suspeitas em
 `.tunnel`) tinha ROC-AUC 1 nos dois modelos e não permitia comparação; uma
@@ -790,6 +760,25 @@ baselines, avaliação completa e retreino no dataset-v2 implementados.
 - [x] Fila do v3, seed 42 (09/12/2026, status 0 nos três): lexical-s42 com early
       stopping na época 394, hybrid-s42 e semantic-s42. Scripts de treino
       respeitam `SPLITS_DIR` (`7ce1650`).
+- [x] Fila do v3 completa (09/12/2026, 19h16 a 23h39, status 0 em todos): CharAE
+      e HybridAE com as seeds 42, 43 e 44 e DenseAE com a 42, todos parados por
+      early stopping (`results/evaluation-v3/training.csv`). A fila morreu às
+      20h38 com o shell da sessão e foi relançada como unidade do systemd do
+      usuário.
+- [x] **Go/no-go do v3** (09/12/2026, média das três seeds, P99): o **CharAE
+      passa**, com FPR 1,3% em marcas do Tranco nunca vistas, recall 0,990 nos
+      enxertos e 0,975 no laboratório. O **HybridAE não passa**: recall 0,830
+      nos enxertos e 0,769 no laboratório, abaixo de 0,95 e 0,80. Pelo padrão da
+      decisão 1, o v3 adotado é o CharAE; o HybridAE e o DenseAE do v3 ficam
+      como comparação.
+- [x] Avaliação final do v3 versionada (`ba0bad7`): robustness, seeds, mcnemar,
+      famous, training e infra_check em `results/evaluation-v3/`.
+- [x] Medidas novas no `robustness.py` (`bcf2f69`): recall por família no
+      laboratório e no enxerto; FPR nos nomes reais por forma do nome, com hífen
+      contado fora do punycode; recall com o limiar calibrado para 0,1%, 0,5% e
+      1% de FPR só nos nomes reais da validação; e `source/infra_check.py`, com
+      30 nomes montados de formatos públicos, 19 sinalizados pelo CharAE seed
+      42.
 
 ### Fase 4 — Demonstração
 
@@ -862,6 +851,9 @@ determinístico e reproduzível.
       `workflow`. No ar em <https://pessoa736.github.io/SixEyesDNS/> desde
       09/12; a `gh-pages` é idêntica ao `web/` da `master` depois do merge da PR
       #3.
+- [x] Seed 42 do CharAE conferida como representativa das três (FPR em nomes
+      reais 1,3% contra 1,3% ± 0,1%; recall no laboratório 96,8% contra 97,5% ±
+      0,6%): o `web/models/v3.json` publicado fica.
 
 ### Fase 5 — Relatório e apresentação
 
@@ -928,6 +920,17 @@ na `master`. Faltam o texto e os slides do v3 e o plano B (blocos 5 e 6).
 - [x] Site pessoal: entrada do SixEyesDNS em `src/data/projects.json` num `git
       worktree` a partir de `origin/main` (`8ea331a` no repositório do site) e
       PR #6 aberta; o merge fica no bloco 7.
+- [x] Estilo das figuras do v3 aplicado só dentro de cada função com
+      `plt.rc_context` (`e01b80c`), em vez de mudar o `rcParams` global no
+      import, o que quebrava um teste do v2.
+- [x] Figuras finais do v3 com as três seeds, revisadas em grade no navegador
+      (`ba0bad7`).
+- [x] README refeito no formato de trabalho da disciplina, com base no README de
+      um colega (`81caa66`, `fcd2ee1`): blocos gerados novos para treino,
+      comparação CharAE × HybridAE, limiar nos nomes reais, famílias, estratos e
+      infraestrutura (`91a6c3b`, `2e3ba50`), análise crítica em sete pontos,
+      limitações e conclusão. Tem 40 KB com a galeria; o `--check` roda na
+      suíte.
 
 ### Fase 6 — Robustez (nova)
 
