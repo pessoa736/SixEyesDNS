@@ -10,8 +10,6 @@
 <body>
 <div id="viewport">
 <div id="stage" aria-live="polite">
-
-<!-- ============================================================ 1 título -->
 <section class="s capa" data-title="Título">
   <p class="eyebrow">Aprendizado Profundo 2026.2 · Unidade III · Categoria 7</p>
   <h1 class="wordmark">SixEyes<span>DNS</span></h1>
@@ -20,7 +18,6 @@
   <p class="dica">Use ← → ou os botões abaixo · <kbd>T</kbd> cronômetro · <kbd>F</kbd> tela cheia</p>
 </section>
 
-<!-- ============================================================ 2 objetivo -->
 <section class="s" data-title="Objetivo">
   <p class="eyebrow">Objetivo</p>
   <h2>Objetivo do trabalho</h2>
@@ -34,7 +31,6 @@
   </ul>
 </section>
 
-<!-- ============================================================ 3 desafio -->
 <section class="s" data-title="O desafio">
   <p class="eyebrow">O desafio</p>
   <h2>Tunelamento DNS: dados escondidos em nomes</h2>
@@ -55,7 +51,6 @@
   </div>
 </section>
 
-<!-- ============================================================ 4 treino + leitura -->
 <section class="s" data-title="Tipo de treinamento e leitura">
   <p class="eyebrow">Tipo de treinamento · leitura do domínio</p>
   <h2>Aprender o normal, sem rótulos</h2>
@@ -76,7 +71,45 @@
   </div>
 </section>
 
-<!-- ============================================================ 5 estrutura + erro -->
+<section class="s" data-title="Pipeline">
+  <p class="eyebrow">Pipeline</p>
+  <h2>Do laboratório à demonstração</h2>
+  <div class="fluxo">
+    <div><b>Laboratório</b><span>Docker · zona .test</span></div>
+    <div><b>Logs DNS</b><span>dnsmasq · BIND9 · Unbound</span></div>
+    <div><b>process_raw</b><span>casa rótulo e log pelo tempo</span></div>
+    <div><b>dataset.csv</b><span>20.000 consultas</span></div>
+    <div><b>Splits</b><span>sem domínio repetido</span></div>
+    <div><b>Treino</b><span>só normais</span></div>
+    <div><b>model.pt</b><span>pesos, scaler, P99</span></div>
+    <div><b>Avaliação e demo</b><span>métricas · navegador</span></div>
+  </div>
+  <p class="nota">O limiar é escolhido na validação; o teste nunca escolhe nada.</p>
+</section>
+
+<section class="s" data-title="Dataset">
+  <p class="eyebrow">Ambiente de criação dos datasets</p>
+  <h2>Laboratório DNS em Docker</h2>
+  <div class="cols">
+    <ul class="pts pequeno">
+      <li>dnsmasq, BIND9, Unbound, Kea DHCP e um gerador de tráfego</li>
+      <li>Domínios terminam em <code>.test</code>, TLD reservado (RFC 2606/6761) que nunca existe na internet: os clientes scriptados não consultam um domínio real por engano</li>
+      <li>7 famílias: base32, hex, base64, mixed, low_entropy, dictionary, short</li>
+      <li>Normais difíceis: hashes de CDN, ids hexadecimais</li>
+      <li>v3: +30.000 nomes reais do Tranco, divididos por marca</li>
+    </ul>
+    <table class="tab">
+      <thead><tr><th>dataset-v2</th><th>Normais</th><th>Suspeitas</th></tr></thead>
+      <tbody>
+        <tr><td>Treino</td><td>11.901</td><td>0</td></tr>
+        <tr><td>Validação</td><td>2.518</td><td>1.508</td></tr>
+        <tr><td>Teste</td><td>2.563</td><td>1.510</td></tr>
+        <tr><th>Total</th><th>16.982</th><th>3.018 (15%)</th></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <section class="s" data-title="Estrutura e cálculo do erro">
   <p class="eyebrow">Estrutura · cálculo do erro</p>
   <h2>Três autoencoders, um score</h2>
@@ -106,7 +139,34 @@
   </div>
 </section>
 
-<!-- ============================================================ 6 ao vivo -->
+<section class="s" data-title="Ambiente de treinamento">
+  <p class="eyebrow">Ambiente de treinamento</p>
+  <h2>Treino com early stopping</h2>
+  <div class="cols">
+    <table class="tab">
+      <tbody>
+        <tr><td>Framework</td><td>PyTorch · scikit-learn</td></tr>
+        <tr><td>Hardware</td><td>GPU AMD (ROCm), CPU de reserva</td></tr>
+        <tr><td>Otimizador</td><td>Adam, lr 1e-3, weight decay 1e-4</td></tr>
+        <tr><td>Batch · épocas</td><td>128 · até 3.000, paciência 200</td></tr>
+        <tr><td>Corrupção</td><td>5% máscara · ruído σ = 0,01</td></tr>
+        <tr><td>Seeds</td><td>42 (v3: 42, 43, 44)</td></tr>
+      </tbody>
+    </table>
+    <figure><img src="perda.png" alt="Curva de perda do CharAE: treino e validação caem rápido e estabilizam; melhor época 2.755."></figure>
+  </div>
+</section>
+
+<section class="s" data-title="Escala">
+  <p class="eyebrow">Como o modelo foi escalado</p>
+  <h2>Cresceram os dados, não o modelo</h2>
+  <div class="cols">
+    <div><p class="rotulo">Registros por versão do dataset</p><div id="escala-dados" class="grafico"></div></div>
+    <div><p class="rotulo">Parâmetros treináveis</p><div id="escala-params" class="grafico"></div></div>
+  </div>
+  <p class="nota">Modelos pequenos (≤ 152 mil parâmetros): a inferência roda no navegador.</p>
+</section>
+
 <section class="s" data-title="Normal ou suspeito? (ao vivo)">
   <p class="eyebrow">Como o modelo enxerga · ao vivo</p>
   <h2>Digite um domínio</h2>
@@ -119,7 +179,6 @@
   <p class="nota">CharAE rodando neste navegador. Cor de cada letra = erro de reconstrução daquele caractere.</p>
 </section>
 
-<!-- ============================================================ 7 benchmark -->
 <section class="s" data-title="Benchmark">
   <p class="eyebrow">Benchmark · teste do dataset-v2</p>
   <h2>Autoencoders de caracteres muito acima dos baselines</h2>
@@ -139,7 +198,24 @@
   <p class="nota" id="bench-nota"></p>
 </section>
 
-<!-- ============================================================ 8 nomes reais -->
+<section class="s" data-title="Recall por família">
+  <p class="eyebrow">Benchmark</p>
+  <h2>Recall por família de túnel</h2>
+  <div id="familias" class="grafico"></div>
+  <p class="nota">Limiar P99. Passe o mouse para ver o valor. <b>short</b> é a família mais difícil.</p>
+</section>
+
+<section class="s" data-title="Prevalência">
+  <p class="eyebrow">F1 alto não basta</p>
+  <h2>Quantos alertas são túnel de verdade?</h2>
+  <div class="cartao prev">
+    <label for="prev">Fração de consultas que são túnel: <b id="prev-v">1%</b></label>
+    <input type="range" id="prev" min="0" max="5" step="1" value="1">
+  </div>
+  <div id="prev-graf" class="grafico"></div>
+  <p class="nota">Precisão esperada = recall·p / (recall·p + FPR·(1 − p)), com recall e FPR do teste (limiar P99). Alertas por 10 mil consultas.</p>
+</section>
+
 <section class="s" data-title="O maior problema">
   <p class="eyebrow">Problemas enfrentados</p>
   <h2>O modelo recusava o mundo real</h2>
@@ -155,7 +231,33 @@
   <p class="nota">v2: top-2000 do ranking Tranco. Prévia v3: 6.113 marcas nunca vistas, uma seed.</p>
 </section>
 
-<!-- ============================================================ 10 conclusões -->
+<section class="s" data-title="Atalhos removidos">
+  <p class="eyebrow">Problemas enfrentados</p>
+  <h2>Atalhos encontrados e removidos</h2>
+  <table class="tab larga">
+    <thead><tr><th>Problema</th><th>O que acontecia</th><th>Correção</th></tr></thead>
+    <tbody>
+      <tr><td>Sufixo .tunnel</td><td>100% das suspeitas do v1 terminavam em .tunnel</td><td>gerador sem sufixo fixo</td></tr>
+      <tr><td>Tipo DNS</td><td>"TXT = suspeita" virava atalho</td><td>tipo fora das features</td></tr>
+      <tr><td>Alinhamento</td><td>60.000 consultas para 50.000 rótulos</td><td>casamento pelo tempo</td></tr>
+      <tr><td>Limiar</td><td>risco de escolher olhando o teste</td><td>P99 só na validação</td></tr>
+      <tr><td>TLD</td><td>o TLD entregava a classe</td><td>túneis sob domínios reais</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="s" data-title="Limites">
+  <p class="eyebrow">Análise crítica</p>
+  <h2>Limites</h2>
+  <ul class="pts">
+    <li>Vê só o nome: não vê resposta, volume nem tempo</li>
+    <li>Túneis curtos (família short) escapam mais</li>
+    <li>Falsos positivos são hashes legítimos de CDN</li>
+    <li>Dados sintéticos: laboratório não prova produção</li>
+    <li>Fine-tuning com log contaminado ensinaria o túnel como normal</li>
+  </ul>
+</section>
+
 <section class="s" data-title="Conclusões e oportunidade">
   <p class="eyebrow">Conclusões · oportunidade</p>
   <h2>O que fica</h2>
@@ -180,7 +282,6 @@
   </div>
 </section>
 
-<!-- ============================================================ 11 créditos -->
 <section class="s" data-title="Créditos e referências">
   <p class="eyebrow">Créditos e referências</p>
   <h2>Créditos</h2>
@@ -200,126 +301,11 @@
   </div>
 </section>
 
-<!-- ============================================================ apêndice -->
-<section class="s apx" data-title="A1 · Pipeline">
-  <p class="eyebrow">Apêndice · pipeline</p>
-  <h2>Do laboratório à demonstração</h2>
-  <div class="fluxo">
-    <div><b>Laboratório</b><span>Docker · zona .test</span></div>
-    <div><b>Logs DNS</b><span>dnsmasq · BIND9 · Unbound</span></div>
-    <div><b>process_raw</b><span>casa rótulo e log pelo tempo</span></div>
-    <div><b>dataset.csv</b><span>20.000 consultas</span></div>
-    <div><b>Splits</b><span>sem domínio repetido</span></div>
-    <div><b>Treino</b><span>só normais</span></div>
-    <div><b>model.pt</b><span>pesos, scaler, P99</span></div>
-    <div><b>Avaliação e demo</b><span>métricas · navegador</span></div>
-  </div>
-  <p class="nota">O limiar é escolhido na validação; o teste nunca escolhe nada.</p>
-</section>
-
-<section class="s apx" data-title="A2 · Dataset">
-  <p class="eyebrow">Apêndice · ambiente de criação dos datasets</p>
-  <h2>Laboratório DNS em Docker</h2>
-  <div class="cols">
-    <ul class="pts pequeno">
-      <li>dnsmasq, BIND9, Unbound, Kea DHCP e um gerador de tráfego</li>
-      <li>Domínios terminam em <code>.test</code>, TLD reservado (RFC 2606/6761) que nunca existe na internet: os clientes scriptados não consultam um domínio real por engano</li>
-      <li>7 famílias: base32, hex, base64, mixed, low_entropy, dictionary, short</li>
-      <li>Normais difíceis: hashes de CDN, ids hexadecimais</li>
-      <li>v3: +30.000 nomes reais do Tranco, divididos por marca</li>
-    </ul>
-    <table class="tab">
-      <thead><tr><th>dataset-v2</th><th>Normais</th><th>Suspeitas</th></tr></thead>
-      <tbody>
-        <tr><td>Treino</td><td>11.901</td><td>0</td></tr>
-        <tr><td>Validação</td><td>2.518</td><td>1.508</td></tr>
-        <tr><td>Teste</td><td>2.563</td><td>1.510</td></tr>
-        <tr><th>Total</th><th>16.982</th><th>3.018 (15%)</th></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="s apx" data-title="A3 · Ambiente de treinamento">
-  <p class="eyebrow">Apêndice · ambiente de treinamento</p>
-  <h2>Treino com early stopping</h2>
-  <div class="cols">
-    <table class="tab">
-      <tbody>
-        <tr><td>Framework</td><td>PyTorch · scikit-learn</td></tr>
-        <tr><td>Hardware</td><td>GPU AMD (ROCm), CPU de reserva</td></tr>
-        <tr><td>Otimizador</td><td>Adam, lr 1e-3, weight decay 1e-4</td></tr>
-        <tr><td>Batch · épocas</td><td>128 · até 3.000, paciência 200</td></tr>
-        <tr><td>Corrupção</td><td>5% máscara · ruído σ = 0,01</td></tr>
-        <tr><td>Seeds</td><td>42 (v3: 42, 43, 44)</td></tr>
-      </tbody>
-    </table>
-    <figure><img src="perda.png" alt="Curva de perda do CharAE: treino e validação caem rápido e estabilizam; melhor época 2.755."></figure>
-  </div>
-</section>
-
-<section class="s apx" data-title="A4 · Escala">
-  <p class="eyebrow">Apêndice · como o modelo foi escalado</p>
-  <h2>Cresceram os dados, não o modelo</h2>
-  <div class="cols">
-    <div><p class="rotulo">Registros por versão do dataset</p><div id="escala-dados" class="grafico"></div></div>
-    <div><p class="rotulo">Parâmetros treináveis</p><div id="escala-params" class="grafico"></div></div>
-  </div>
-  <p class="nota">Modelos pequenos (≤ 152 mil parâmetros): a inferência roda no navegador.</p>
-</section>
-
-<section class="s apx" data-title="A5 · Recall por família">
-  <p class="eyebrow">Apêndice · benchmark</p>
-  <h2>Recall por família de túnel</h2>
-  <div id="familias" class="grafico"></div>
-  <p class="nota">Limiar P99. Passe o mouse para ver o valor. <b>short</b> é a família mais difícil.</p>
-</section>
-
-<section class="s apx" data-title="A6 · Prevalência">
-  <p class="eyebrow">Apêndice · F1 alto não basta</p>
-  <h2>Quantos alertas são túnel de verdade?</h2>
-  <div class="cartao prev">
-    <label for="prev">Fração de consultas que são túnel: <b id="prev-v">1%</b></label>
-    <input type="range" id="prev" min="0" max="5" step="1" value="1">
-  </div>
-  <div id="prev-graf" class="grafico"></div>
-  <p class="nota">Precisão esperada = recall·p / (recall·p + FPR·(1 − p)), com recall e FPR do teste (limiar P99). Alertas por 10 mil consultas.</p>
-</section>
-
-<section class="s apx" data-title="A7 · Atalhos removidos">
-  <p class="eyebrow">Apêndice · problemas enfrentados</p>
-  <h2>Atalhos encontrados e removidos</h2>
-  <table class="tab larga">
-    <thead><tr><th>Problema</th><th>O que acontecia</th><th>Correção</th></tr></thead>
-    <tbody>
-      <tr><td>Sufixo .tunnel</td><td>100% das suspeitas do v1 terminavam em .tunnel</td><td>gerador sem sufixo fixo</td></tr>
-      <tr><td>Tipo DNS</td><td>"TXT = suspeita" virava atalho</td><td>tipo fora das features</td></tr>
-      <tr><td>Alinhamento</td><td>60.000 consultas para 50.000 rótulos</td><td>casamento pelo tempo</td></tr>
-      <tr><td>Limiar</td><td>risco de escolher olhando o teste</td><td>P99 só na validação</td></tr>
-      <tr><td>TLD</td><td>o TLD entregava a classe</td><td>túneis sob domínios reais</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<section class="s apx" data-title="A8 · Limites">
-  <p class="eyebrow">Apêndice · análise crítica</p>
-  <h2>Limites</h2>
-  <ul class="pts">
-    <li>Vê só o nome: não vê resposta, volume nem tempo</li>
-    <li>Túneis curtos (família short) escapam mais</li>
-    <li>Falsos positivos são hashes legítimos de CDN</li>
-    <li>Dados sintéticos: laboratório não prova produção</li>
-    <li>Fine-tuning com log contaminado ensinaria o túnel como normal</li>
-  </ul>
-</section>
-
-<!-- ============================================================ fim -->
 <section class="s capa fim" data-title="Obrigado">
   <h1 class="wordmark">Obrigado<span>!</span></h1>
   <p class="tese">Perguntas?</p>
   <p class="autor">pessoa736.github.io/SixEyesDNS · github.com/pessoa736/SixEyesDNS</p>
-  <p class="dica">Apêndice para perguntas: botão “Apêndice” na barra de baixo.</p>
-</section>
+  </section>
 
 </div>
 </div>
@@ -330,9 +316,6 @@
   <button id="prox" aria-label="Próximo slide">→</button>
   <span id="titulo-slide"></span>
   <span id="relogio" hidden>0:00</span>
-  <label class="apx-menu"><span>Apêndice</span>
-    <select id="apendice" aria-label="Ir para um slide do apêndice"><option value="">Apêndice…</option></select>
-  </label>
   <button id="tela-cheia" class="claro" aria-label="Tela cheia" title="Tela cheia (F)">⛶ Tela cheia</button>
   <a href="../#apresentacao" class="voltar">voltar ao site</a>
 </nav>
