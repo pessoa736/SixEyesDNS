@@ -5,7 +5,7 @@
 - **Autor:** Davi dos Santos Passos, 20250016964
 - **Código:** módulos Python em [`source/`](source), rodados com `python -m source.<módulo>`; veja a [seção 4](#4-como-reproduzir)
 - **Demonstração interativa:** [página no GitHub Pages](https://pessoa736.github.io/SixEyesDNS/) · interface Gradio local; veja a [seção 5](#5-demonstração-interativa)
-- **Apresentação, 8 slides em cerca de 9 min 30 s:** [PDF](doc/apresentacao.pdf) · [roteiro](doc/roteiro-apresentacao.md)
+- **Apresentação, 8 slides em cerca de 9 min 30 s:** [PDF](doc/apresentacao.pdf) · [roteiro](doc/roteiro-apresentacao.md) · [versão interativa](https://pessoa736.github.io/SixEyesDNS/apresentacao/)
 
 <!-- gerado:destaque -->
 > Treinado só com o laboratório sintético, o CharAE sinalizava **99,9%** dos nomes reais nunca vistos. Retreinado com nomes reais, sinaliza **1,3%**, aceita **20 de 20** domínios famosos e encontra **96,8%** dos túneis do laboratório e **99,2%** dos túneis sob domínios reais, no teste do dataset-v3 com a seed 42.
@@ -534,6 +534,14 @@ navegador, e o score não autoriza bloqueio automático.
   [Gradio](https://www.gradio.app/); laboratório com
   [Dnsmasq](http://thekelleys.org.uk/dnsmasq/), [BIND9](https://www.isc.org/bind/),
   [Unbound](https://nlnetlabs.nl/projects/unbound/) e [Kea](https://kea.isc.org/).
+
+### Uso de IA
+
+| | 🌱 Início do projeto | 🛠️ Resto do projeto |
+|---|---|---|
+| **Modelos** | GLM 5.3 Flash e Kimi K3.1 Pro, via NVIDIA NIM<br>Kimi K3, ChatGPT Terra 6 e ChatGPT Sol 6, via GitHub Copilot | Claude Opus 5.5 xhigh, da Anthropic |
+| **Papel** | código inicial<br>estrutura de pastas e arquivos<br>laboratório DNS em Docker<br>scripts que geram e tratam o dataset<br>treino dos modelos | melhorias no que já existia<br>página estática da demonstração<br>PDF e apresentação interativa |
+| **No Git** | 50 commits co-assinados pelo Copilot, de 5 a 8/11/2026: ambiente Python, BIND9, Unbound e Kea no laboratório, dashboard, gerador multi-servidor, modos lexical e semântico, early stopping, DenseAE e baselines | demo estática e slides gerados dos resultados em 9/12/2026; apresentação interativa em 10/12/2026 |
 
 ## Todas as figuras
 
