@@ -179,3 +179,7 @@ footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 32px; }
 @media (prefers-reduced-motion: reduce) {
   .toast, .ticket.flash { animation: none; }
 }
+
+/* aba Apresentação: o PDF ocupa a largura e mantém a proporção 16:9 dos slides */
+.slides { display: block; width: 100%; aspect-ratio: 16 / 9.6; min-height: 420px; margin-top: 18px;
+  border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); }
