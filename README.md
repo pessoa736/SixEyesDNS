@@ -577,6 +577,10 @@ navegador, e o score não autoriza bloqueio automático.
 
 ![Domínios famosos: score menos limiar, v2 × v3](results/evaluation-v3/famous-domains.png)
 
+**Formatos de infraestrutura: score menos limiar do CharAE** · `results/evaluation-v3/infra-check.png`
+
+![Formatos de infraestrutura: score menos limiar do CharAE](results/evaluation-v3/infra-check.png)
+
 **Erro por caractere, v2 × v3** · `results/evaluation-v3/character-errors.png`
 
 ![Erro por caractere, v2 × v3](results/evaluation-v3/character-errors.png)
