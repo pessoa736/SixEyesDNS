@@ -220,7 +220,7 @@ colchetes:
 <!-- /gerado:tabela-v3 -->
 
 <!-- gerado:comparacao -->
-Na média de 3 seeds, o CharAE encontra 97,5% ± 0,6% dos túneis do laboratório e 99,0% ± 0,2% dos túneis sob domínio real e sinaliza 1,3% ± 0,1% dos nomes reais; o HybridAE encontra 76,9% ± 3,7% dos túneis do laboratório e 83,0% ± 4,9% dos túneis sob domínio real e sinaliza 1,2% ± 0,2% dos nomes reais. Os falsos positivos em nomes reais ficam na mesma faixa, dentro da variação entre seeds; o CharAE encontra mais túneis. No teste de McNemar pareado, que compara os acertos dos dois no mesmo teste: seed 42, p = 7,87e-95; seed 43, p = 2,54e-144; seed 44, p = 1,04e-92.
+Na média de 3 seeds, com os números da lista acima: os falsos positivos do CharAE e do HybridAE em nomes reais ficam na mesma faixa, dentro da variação entre seeds, e o CharAE encontra mais túneis. No teste de McNemar pareado, que compara os acertos dos dois no mesmo teste: seed 42, p = 7,87e-95; seed 43, p = 2,54e-144; seed 44, p = 1,04e-92. Em todas as seeds p < 0,05: a diferença nos acertos não se explica por acaso.
 <!-- /gerado:comparacao -->
 
 ![ROC e PR do v3](results/evaluation-v3/roc-pr-v3.png)

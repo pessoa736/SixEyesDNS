@@ -219,28 +219,23 @@ def comparison(evaluation: Path) -> str:
     def mean(row: dict[str, str]) -> float:
         return float(row["mean"])
 
-    def describe(label: str, values: list[dict[str, str]]) -> str:
-        spread = [f"{pct(mean(v))} ± {pct(float(v['std']))}" for v in values]
-        return (f"o {label} encontra {spread[0]} dos túneis do laboratório e {spread[1]} dos "
-                f"túneis sob domínio real e sinaliza {spread[2]} dos nomes reais")
-
     n = min(int(char[0]["seeds"]), int(hyb[0]["seeds"]))
-    text = f"Na média de {n} seeds, {describe('CharAE', char)}; {describe('HybridAE', hyb)}. "
+    text = f"Na média de {n} seeds, com os números da lista acima: "
     c_recall, h_recall = mean(char[0]), mean(hyb[0])
     c_fpr, h_fpr = mean(char[2]), mean(hyb[2])
     # Diferença de FPR menor que o desvio entre seeds não é troca: é a mesma faixa.
     noise = max(float(char[2]["std"]), float(hyb[2]["std"]))
     if abs(c_fpr - h_fpr) <= noise:
         leader = "CharAE" if c_recall >= h_recall else "HybridAE"
-        text += ("Os falsos positivos em nomes reais ficam na mesma faixa, dentro da variação "
-                 f"entre seeds; o {leader} encontra mais túneis.")
+        text += ("os falsos positivos do CharAE e do HybridAE em nomes reais ficam na mesma "
+                 f"faixa, dentro da variação entre seeds, e o {leader} encontra mais túneis.")
     elif c_recall >= h_recall and c_fpr > h_fpr:
-        text += "Há uma troca, não um vencedor: o CharAE encontra mais túneis e o HybridAE erra menos em nomes reais."
+        text += "há uma troca, não um vencedor: o CharAE encontra mais túneis e o HybridAE erra menos em nomes reais."
     elif h_recall >= c_recall and h_fpr > c_fpr:
-        text += "Há uma troca, não um vencedor: o HybridAE encontra mais túneis e o CharAE erra menos em nomes reais."
+        text += "há uma troca, não um vencedor: o HybridAE encontra mais túneis e o CharAE erra menos em nomes reais."
     else:
         leader = "CharAE" if c_recall >= h_recall else "HybridAE"
-        text += f"Na média, o {leader} tem mais recall sem ter mais falsos positivos em nomes reais."
+        text += f"o {leader} tem mais recall sem ter mais falsos positivos em nomes reais."
     path = evaluation / "mcnemar.csv"
     if path.is_file():
         pairs = sorted(read(path), key=lambda r: int(r["seed"]))
@@ -249,6 +244,8 @@ def comparison(evaluation: Path) -> str:
                                for r in pairs)
             text += (" No teste de McNemar pareado, que compara os acertos dos dois no mesmo "
                      f"teste: {values}.")
+            if all(float(r["p_value"]) < 0.05 for r in pairs):
+                text += " Em todas as seeds p < 0,05: a diferença nos acertos não se explica por acaso."
     return text + "\n"
 
 
