@@ -184,3 +184,7 @@ figure img { width: 100%; border-radius: 6px; background: #fff; }
 body.modo-apx #pos { color: var(--muted); }
 .objetivo { margin-bottom: 26px; }
 @media (max-width: 760px) { #titulo-slide, .voltar { display: none; } #barra { gap: 8px; padding: 0 10px; } #tela-cheia { padding: 6px 10px; } }
+.linha-rot { font-size: 13px; font-weight: 600; color: var(--muted); margin: 2px 0 4px; }
+.heat.rec span { background: var(--paper); color: var(--muted); }
+.heat.rec span.dif { background: var(--alarm-soft); color: var(--alarm); box-shadow: inset 0 -3px 0 var(--alarm); }
+.heat { margin-bottom: 8px; }
