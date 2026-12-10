@@ -581,6 +581,10 @@ navegador, e o score não autoriza bloqueio automático.
 
 ![Formatos de infraestrutura: score menos limiar do CharAE](results/evaluation-v3/infra-check.png)
 
+**FPR nos nomes reais por forma do nome, com IC de 95%** · `results/evaluation-v3/real-name-strata.png`
+
+![FPR nos nomes reais por forma do nome, com IC de 95%](results/evaluation-v3/real-name-strata.png)
+
 **Erro por caractere, v2 × v3** · `results/evaluation-v3/character-errors.png`
 
 ![Erro por caractere, v2 × v3](results/evaluation-v3/character-errors.png)
