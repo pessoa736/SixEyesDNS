@@ -322,10 +322,7 @@ Nada em aberto: o README final está na PR #4; a `master` muda com o merge.
 
 ### 6. Apresentação (≤ 10 minutos)
 
-- [ ] **Antes da entrega.** Roteiro (`doc/roteiro.md`): a resposta para
-      `www.ect.ufrn.br` (decisão 9) e as perguntas "funciona numa rede de
-      verdade?" e "por que o laboratório tem FPR 0?". O slide 8 já traz a
-      população do FPR e a contagem de formatos de infraestrutura sinalizados.
+Nada em aberto antes da entrega.
 
 ### 7. Entrega
 
@@ -850,6 +847,9 @@ determinístico e reproduzível.
       0,6%): o `web/models/v3.json` publicado fica.
 
 ### Fase 5 — Relatório e apresentação
+
+- [x] Roteiro com as respostas para `www.ect.ufrn.br`, "funciona numa rede de
+      verdade?" e "por que o laboratório tem FPR 0?".
 
 - [x] `doc/apresentacao.pdf` regenerada com os números finais do v3 (39
       páginas); o `compare()` dos slides trata diferença de FPR dentro do
