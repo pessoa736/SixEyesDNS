@@ -165,11 +165,25 @@
     return errors;
   }
 
+  // O que o decoder reconstruiu: o símbolo mais provável em cada posição real
+  // (PAD vira "·" e UNK vira "?").
+  function reconstruction(logits, model, n) {
+    const [vocab, L] = logits.shape;
+    const out = [];
+    for (let t = 0; t < n; t++) {
+      let best = 0;
+      for (let v = 1; v < vocab; v++) if (logits.data[v * L + t] > logits.data[best * L + t]) best = v;
+      out.push(best === PAD ? "·" : best === UNK ? "?" : model.vocabulary[best]);
+    }
+    return out;
+  }
+
   function score(model, raw) {
     const name = normalizeDomain(raw);
     if (!isValidDomain(name)) throw new Error("Domínio vazio ou inválido: " + raw);
     const tokens = encode(name, model);
-    const errors = characterErrors(forward(model, tokens), tokens);
+    const logits = forward(model, tokens);
+    const errors = characterErrors(logits, tokens);
     let total = 0;
     let real = 0;
     for (let t = 0; t < tokens.length; t++) if (tokens[t] !== PAD) { total += errors[t]; real++; }
@@ -183,6 +197,7 @@
       meanCrossEntropy: ce,
       characters: Array.from(name.slice(0, model.max_length)),
       errors: Array.from(errors.subarray(0, Math.min(name.length, model.max_length))),
+      reconstruction: reconstruction(logits, model, Math.min(name.length, model.max_length)),
     };
   }
 

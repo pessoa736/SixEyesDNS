@@ -251,6 +251,19 @@
         heat.appendChild(span);
       });
       card.appendChild(heat);
+      const rec = document.createElement("div"); rec.className = "heat rec";
+      r.reconstruction.forEach((c, i) => {
+        const span = document.createElement("span");
+        const same = c === r.characters[i];
+        span.textContent = c; if (!same) span.className = "dif";
+        withTip(span, same ? `posição ${i}: reconstruiu “${c}” certo` : `posição ${i}: esperava “${r.characters[i]}”, reconstruiu “${c}”`);
+        rec.appendChild(span);
+      });
+      const acertos = r.reconstruction.filter((c, i) => c === r.characters[i]).length;
+      const lbl = (t) => { const p = document.createElement("p"); p.className = "linha-rot"; p.textContent = t; return p; };
+      card.insertBefore(lbl("Entrada (cor = erro)"), heat);
+      card.appendChild(lbl(`O que ele tentou recriar · ${acertos}/${r.characters.length} letras certas`));
+      card.appendChild(rec);
       const lo = -3, hi = Math.max(20, r.threshold * 2.5);
       const pos = (v) => (100 * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) + "%";
       const regua = document.createElement("div"); regua.className = "regua";
