@@ -303,9 +303,6 @@ v3 citado só como próximo passo.
 
 ### 3. Gráficos refeitos
 
-- [ ] **Antes da entrega.** Figura do FPR nos nomes reais por forma do nome
-      (estratos do bloco 2), registrada em `source/figure_index.py`. A figura
-      do `infra_check` já saiu (`infra-check.png`).
 - [ ] `doc/figuras.md` gerado a partir de `source/figure_index.py`: cada figura
       com legenda e o CSV de onde vêm os números.
 - [ ] Figuras do plano que ficaram fora do `report_figures.py`: espaço latente,
@@ -940,6 +937,10 @@ variância (múltiplas seeds/splits) e CI, nos blocos 1 e 8 das pendências.
       três modelos (24/11/2026) — ver o histórico das Fases 2 e 3 para os
       números. Isso também fecha o teto de ROC-AUC 1 que impedia comparar
       CharAE e híbrido (ver [Hipótese do híbrido](#hipótese-do-híbrido)).
+- [x] Figuras do `infra_check` (`infra-check.png`) e do FPR nos nomes reais
+      por forma do nome (`real-name-strata.png`), registradas em
+      `source/figure_index.py`, no README e no apêndice dos slides
+      (10/12/2026).
 - [x] Análise crítica do v3 com a seed 42 (09/12/2026): população do FPR,
       formatos de infraestrutura, artefatos do laboratório, comparação com a
       entropia a FPR fixo nos nomes reais e o erro de estilo global das figuras.
