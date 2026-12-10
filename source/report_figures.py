@@ -385,6 +385,37 @@ def infra(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) ->
     return save(figure, output / "infra-check.png")
 
 
+# ------------------------------------------------------------------ 6c. forma do nome
+@styled
+def strata(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
+    """FPR nos nomes reais por forma do nome (comprimento, dígitos, hífen...), com IC de Wilson."""
+    from .readme_blocks import STRATA
+    order = (("normais_tranco", "todos os nomes reais"),) + tuple(STRATA)
+    systems = ("lexical", "hybrid", "semantic")
+    data = {(r["system"], r["subset"]): r for r in rows
+            if r["metric"] == "fpr" and r["seed"] == seed and r["system"] in systems}
+    figure, ax = plt.subplots(figsize=(10, 0.62 * len(order) + 1.8))
+    height = 0.26
+    for j, system in enumerate(systems):
+        for i, (subset, _) in enumerate(order):
+            row = data.get((system, subset))
+            if row is None:
+                continue
+            value, low, high = (float(row[k]) for k in ("value", "ci_low", "ci_high"))
+            y = i + (j - 1) * height
+            ax.barh(y, value, height=height * 0.9, color=OKABE_ITO[system],
+                    label=LABELS[system] if i == 0 else None)
+            ax.plot([low, high], [y, y], color="black", lw=1)
+    ax.set_yticks(range(len(order)), [label.replace("`", "") for _, label in order])
+    ax.invert_yaxis()
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    ax.set_xlabel("FPR nos nomes reais do teste (barra preta = IC de Wilson 95%)")
+    ax.set_title("FPR por forma do nome: nomes longos e punycode concentram o erro")
+    ax.legend(loc="lower right")
+    figure.tight_layout()
+    return save(figure, output / "real-name-strata.png")
+
+
 # ------------------------------------------------------------------ 7. caracteres
 @styled
 def character_errors(scored: dict[tuple[str, str], Scored], output: Path) -> Path:
@@ -445,6 +476,7 @@ def run(splits_dir: Path, models_dir: Path, baseline_dir: Path, evaluation: Path
     written = [before_after(rows, output), alerts(rows, output), famous(read_csv(evaluation / "famous.csv"), output)]
     if (evaluation / "infra_check.csv").is_file():
         written.append(infra(read_csv(evaluation / "infra_check.csv"), output))
+    written.append(strata(rows, output))
     if any(r["seed"] not in {"v2", "base", DEFAULT_SEED} for r in rows):
         written.append(seeds(rows, output))
     validation_rows = read_rows(splits_dir / "validation.csv")
