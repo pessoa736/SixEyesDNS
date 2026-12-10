@@ -228,7 +228,13 @@ def comparison(evaluation: Path) -> str:
     text = f"Na média de {n} seeds, {describe('CharAE', char)}; {describe('HybridAE', hyb)}. "
     c_recall, h_recall = mean(char[0]), mean(hyb[0])
     c_fpr, h_fpr = mean(char[2]), mean(hyb[2])
-    if c_recall >= h_recall and c_fpr > h_fpr:
+    # Diferença de FPR menor que o desvio entre seeds não é troca: é a mesma faixa.
+    noise = max(float(char[2]["std"]), float(hyb[2]["std"]))
+    if abs(c_fpr - h_fpr) <= noise:
+        leader = "CharAE" if c_recall >= h_recall else "HybridAE"
+        text += ("Os falsos positivos em nomes reais ficam na mesma faixa, dentro da variação "
+                 f"entre seeds; o {leader} encontra mais túneis.")
+    elif c_recall >= h_recall and c_fpr > h_fpr:
         text += "Há uma troca, não um vencedor: o CharAE encontra mais túneis e o HybridAE erra menos em nomes reais."
     elif h_recall >= c_recall and h_fpr > c_fpr:
         text += "Há uma troca, não um vencedor: o HybridAE encontra mais túneis e o CharAE erra menos em nomes reais."
