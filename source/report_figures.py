@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 from collections import defaultdict
 from pathlib import Path
 
@@ -44,12 +45,24 @@ DEFAULT_SEED = "42"
 EXAMPLES = ("google.com", "sigaa.ufrn.br", "6222f8b896.cdn.nuvem",
             "mzxw6ytboi2dqnrrgq3tmnzzhe.t.example.com")
 
-plt.rcParams.update({
+# Estilo das figuras do v3. Fica num dicionário e só vale dentro de cada função
+# de figura (``styled``): um ``plt.rcParams.update`` no import vazava para
+# qualquer figura feita depois no mesmo processo (as do v2 e os testes delas).
+STYLE = {
     "font.size": 12, "axes.titlesize": 14, "axes.labelsize": 12, "legend.fontsize": 11,
     "xtick.labelsize": 11, "ytick.labelsize": 11, "axes.spines.top": False,
     "axes.spines.right": False, "figure.dpi": 110, "savefig.dpi": 160,
     "axes.titleweight": "bold", "axes.titlelocation": "left",
-})
+}
+
+
+def styled(function):
+    """Aplica ``STYLE`` só durante a chamada, inclusive no ``savefig``."""
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        with plt.rc_context(STYLE):
+            return function(*args, **kwargs)
+    return wrapper
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -82,6 +95,7 @@ def metric(rows: list[dict[str, str]], system: str, seed: str, name: str, subset
 
 
 # ------------------------------------------------------------------ 1. antes x depois
+@styled
 def before_after(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
     """FPR em nomes reais e recall nas suspeitas: v2 (só laboratório) × v3."""
     subsets = [("fpr", "normais_tranco_top1000"), ("fpr", "normais_tranco"),
@@ -141,6 +155,7 @@ class Scored:
         return percentile_threshold(self.validation["scores"][self.validation["labels"] == 0])
 
 
+@styled
 def roc_pr(scored: dict[tuple[str, str], Scored], output: Path) -> Path:
     figure, (left, right) = plt.subplots(1, 2, figsize=(12.5, 5))
     for key, item in scored.items():
@@ -174,6 +189,7 @@ def roc_pr(scored: dict[tuple[str, str], Scored], output: Path) -> Path:
     return save(figure, output / "roc-pr-v3.png")
 
 
+@styled
 def score_distributions(item: Scored, output: Path, name: str) -> Path:
     table = item.test
     groups = {
@@ -201,6 +217,7 @@ def score_distributions(item: Scored, output: Path, name: str) -> Path:
     return save(figure, output / f"score-distributions-{name}.png")
 
 
+@styled
 def operating_curve(item: Scored, output: Path, name: str) -> Path:
     """Recall e FPR em função do limiar, com o P99 marcado."""
     table = item.test
@@ -228,6 +245,7 @@ def operating_curve(item: Scored, output: Path, name: str) -> Path:
 
 
 # ------------------------------------------------------------------ 3. por família
+@styled
 def recall_by_family(item: Scored, output: Path, name: str) -> Path:
     table = item.test
     families: dict[str, dict[str, list[bool]]] = defaultdict(lambda: {"lab": [], "graft": []})
@@ -265,6 +283,7 @@ def recall_by_family(item: Scored, output: Path, name: str) -> Path:
 
 
 # ------------------------------------------------------------------ 4. operação
+@styled
 def alerts(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
     systems = [s for s in ("lexical", "hybrid", "semantic") if metric(rows, s, seed, "fpr", "normais_tranco")]
     prevalences = ("0.001", "0.01")
@@ -293,6 +312,7 @@ def alerts(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -
 
 
 # ------------------------------------------------------------------ 5. seeds
+@styled
 def seeds(rows: list[dict[str, str]], output: Path) -> Path:
     wanted = [("fpr", "normais_tranco"), ("fpr", "normais_laboratorio"),
               ("recall", "suspeitas_laboratorio"), ("recall", "suspeitas_enxertadas"),
@@ -318,6 +338,7 @@ def seeds(rows: list[dict[str, str]], output: Path) -> Path:
 
 
 # ------------------------------------------------------------------ 6. famosos
+@styled
 def famous(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
     data = {(r["system"], r["seed"], r["domain"]): (float(r["score"]), float(r["threshold"]))
             for r in rows if r["system"] == "lexical"}
@@ -345,6 +366,7 @@ def famous(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -
 
 
 # ------------------------------------------------------------------ 7. caracteres
+@styled
 def character_errors(scored: dict[tuple[str, str], Scored], output: Path) -> Path:
     import torch
     from .features import encode_domain
@@ -375,6 +397,7 @@ def character_errors(scored: dict[tuple[str, str], Scored], output: Path) -> Pat
 
 
 # ------------------------------------------------------------------ 8. treino
+@styled
 def training_curves(models_dir: Path, output: Path) -> Path:
     import json
     modes = [m for m in ("lexical", "hybrid", "semantic") if any(models_dir.glob(f"{m}-s*/history.json"))]
