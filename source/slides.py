@@ -254,6 +254,7 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
             "Limites",
             "  túneis curtos levam poucos bits por consulta e escapam",
             "  o modelo vê só o nome; tráfego do laboratório é sintético",
+            infra_limit(Path(evaluation)),
             "  é um sinal para priorizar análise humana, não um bloqueador",
             "Próximo passo: agregar consultas por zona ao longo do tempo.",
         ], width=70, size=16, gap=0.012)
@@ -276,6 +277,18 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
                             fontsize=10, color=MUTED, va="top")
             finish(pdf, figure)
     return count[0]
+
+
+def infra_limit(evaluation: Path) -> str:
+    """Linha do slide de limites: formatos de infraestrutura sinalizados, do infra_check.csv."""
+    path = evaluation / "infra_check.csv"
+    if not path.is_file():
+        return "  o FPR vale para nomes do Tranco, não para toda a infraestrutura de uma rede"
+    rows = [r for r in csv.DictReader(path.open(newline="", encoding="utf-8"))
+            if r["system"] == "lexical" and r["seed"] == "42"]
+    flagged = sum(r["verdict"] == "suspeita" for r in rows)
+    return (f"  o FPR vale para nomes do Tranco: {flagged} de {len(rows)} formatos de "
+            "infraestrutura testados (ex.: www.ect.ufrn.br) são sinalizados")
 
 
 def compare(n: Numbers, seed: str) -> str:
