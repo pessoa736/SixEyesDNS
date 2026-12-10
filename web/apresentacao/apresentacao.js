@@ -1,0 +1,332 @@
+// Apresentação interativa do SixEyesDNS. Os números vêm de
+// results/evaluation/*.csv (dataset-v2, teste por registro) e de
+// results/evaluation/ablation.md; o slide ao vivo usa ../sixeyes.js e os
+// mesmos pesos da página da demonstração.
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------------ dados
+  const SYSTEMS = ["Entropia", "Isolation Forest", "DenseAE", "CharAE", "HybridAE"];
+  const COLOR = { "Entropia": "var(--base)", "Isolation Forest": "var(--base2)", "DenseAE": "var(--dense)",
+                  "CharAE": "var(--char)", "HybridAE": "var(--hyb)" };
+  const METRICS = {"p99":{"Entropia":{"precision":0.9174,"recall":0.3384,"f1":0.4944,"fpr":0.0179,"roc_auc":0.7613,"fp":46,"fn":999},"Isolation Forest":{"precision":0.8936,"recall":0.3225,"f1":0.474,"fpr":0.0226,"roc_auc":0.8116,"fp":58,"fn":1023},"DenseAE":{"precision":0.9811,"recall":0.4477,"f1":0.6148,"fpr":0.0051,"roc_auc":0.9492,"fp":13,"fn":834},"CharAE":{"precision":0.9817,"recall":0.9921,"f1":0.9868,"fpr":0.0109,"roc_auc":0.9997,"fp":28,"fn":12},"HybridAE":{"precision":0.9906,"recall":0.9808,"f1":0.9857,"fpr":0.0055,"roc_auc":0.9993,"fp":14,"fn":29}},"best_f1":{"Entropia":{"precision":0.6012,"recall":0.6907,"f1":0.6428,"fpr":0.27,"roc_auc":0.7613,"fp":692,"fn":467},"Isolation Forest":{"precision":0.6774,"recall":0.655,"f1":0.666,"fpr":0.1838,"roc_auc":0.8116,"fp":471,"fn":521},"DenseAE":{"precision":0.8022,"recall":0.8623,"f1":0.8312,"fpr":0.1252,"roc_auc":0.9492,"fp":321,"fn":208},"CharAE":{"precision":0.9993,"recall":0.9887,"f1":0.994,"fpr":0.0004,"roc_auc":0.9997,"fp":1,"fn":17},"HybridAE":{"precision":0.9906,"recall":0.9808,"f1":0.9857,"fpr":0.0055,"roc_auc":0.9993,"fp":14,"fn":29}}};
+  const FAMILIES = ["base32", "base64", "hex", "mixed", "low_entropy", "dictionary", "short"];
+  const FAMILY = {"Entropia":{"base32":0.7678,"base64":0.6714,"dictionary":0.0086,"hex":0.5139,"low_entropy":0.0,"mixed":0.3679,"short":0.0791},"Isolation Forest":{"base32":0.6209,"base64":0.4095,"dictionary":0.0,"hex":0.8519,"low_entropy":0.2254,"mixed":0.0943,"short":0.0837},"DenseAE":{"base32":0.4313,"base64":0.2619,"dictionary":0.1974,"hex":0.7315,"low_entropy":0.9765,"mixed":0.2264,"short":0.3256},"CharAE":{"base32":1.0,"base64":1.0,"dictionary":1.0,"hex":1.0,"low_entropy":1.0,"mixed":1.0,"short":0.9442},"HybridAE":{"base32":0.9953,"base64":0.9952,"dictionary":1.0,"hex":1.0,"low_entropy":1.0,"mixed":0.9623,"short":0.9116}};
+  const LAMBDA = [[0, 0.9914, 0.0070], [0.25, 0.9954, 0.0105], [0.5, 0.9927, 0.0094], [1, 0.9808, 0.0055], [2, 0.9477, 0.0035], [4, 0.8715, 0.0031]];
+  const PREVALENCE = [0.001, 0.01, 0.05, 0.10, 0.25, 0.50];
+  const METRIC_LABEL = { recall: "Recall", fpr: "FPR", precision: "Precisão", roc_auc: "ROC-AUC" };
+
+  const $ = (id) => document.getElementById(id);
+  const num = (x, d = 1) => x.toFixed(d).replace(".", ",");
+  const pct = (x, d = 1) => num(100 * x, d) + "%";
+  const intBR = (n) => Math.round(n).toLocaleString("pt-BR");
+
+  // ------------------------------------------------------------------ tooltip
+  const tip = $("tip");
+  function showTip(event, html) {
+    tip.innerHTML = html; tip.hidden = false;
+    const x = Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8);
+    const y = Math.max(event.clientY - tip.offsetHeight - 12, 8);
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+  function withTip(el, html) {
+    el.addEventListener("mousemove", (e) => showTip(e, typeof html === "function" ? html() : html));
+    el.addEventListener("mouseleave", hideTip);
+  }
+
+  // ------------------------------------------------------------------ svg
+  const NS = "http://www.w3.org/2000/svg";
+  function svg(w, h) { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); return s; }
+  function el(parent, tag, attrs = {}, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e); return e;
+  }
+
+  // Barras horizontais: rows = [{label, value, color, text, tip}]
+  function hbars(container, rows, { width = 1120, rowH = 58, labelW = 190, room = 110, max = 1, ticks = [], tickFmt = (v) => v } = {}) {
+    container.textContent = "";
+    const h = rows.length * rowH + 30;
+    const s = svg(width, h);
+    const plotW = width - labelW - room;
+    const g = el(s, "g", { class: "eixo" });
+    for (const t of ticks) {
+      const x = labelW + (t / max) * plotW;
+      el(g, "line", { x1: x, x2: x, y1: 0, y2: rows.length * rowH });
+      el(g, "text", { x, y: rows.length * rowH + 20, "text-anchor": "middle" }, tickFmt(t));
+    }
+    rows.forEach((r, i) => {
+      const y = i * rowH;
+      el(s, "text", { x: labelW - 14, y: y + rowH / 2 + 6, "text-anchor": "end", class: "rot" }, r.label);
+      const w = Math.max(2, (Math.min(r.value, max) / max) * plotW);
+      const bar = el(s, "rect", { class: "barra", x: labelW, y: y + 10, width: w, height: rowH - 20, rx: 4, style: `fill:${r.color}` });
+      el(s, "text", { x: labelW + w + 10, y: y + rowH / 2 + 6, class: "val" }, r.text);
+      if (r.tip) withTip(bar, r.tip);
+    });
+    container.appendChild(s);
+  }
+
+  // Barras verticais
+  function vbars(container, rows, { width = 560, height = 380, max = 1, ticks = [], tickFmt = (v) => v } = {}) {
+    container.textContent = "";
+    const s = svg(width, height + 56);
+    const left = 56, plotW = width - left, bw = plotW / rows.length;
+    const g = el(s, "g", { class: "eixo" });
+    for (const t of ticks) {
+      const y = height - (t / max) * (height - 30);
+      el(g, "line", { x1: left, x2: width, y1: y, y2: y });
+      el(g, "text", { x: left - 8, y: y + 4, "text-anchor": "end" }, tickFmt(t));
+    }
+    rows.forEach((r, i) => {
+      const x = left + i * bw + bw * 0.16, w = bw * 0.68;
+      const bh = Math.max(2, (r.value / max) * (height - 30));
+      const bar = el(s, "rect", { class: "barra", x, y: height - bh, width: w, height: bh, rx: 4, style: `fill:${r.color}` });
+      el(s, "text", { x: x + w / 2, y: height - bh - 10, "text-anchor": "middle", class: "val" }, r.text);
+      r.label.split("\n").forEach((line, k) =>
+        el(s, "text", { x: x + w / 2, y: height + 22 + k * 18, "text-anchor": "middle", style: "font-size:15px" }, line));
+      if (r.tip) withTip(bar, r.tip);
+    });
+    container.appendChild(s);
+  }
+
+  // ------------------------------------------------------------------ slides
+  const slides = [...document.querySelectorAll(".s")];
+  let current = 0;
+  const onEnter = {};
+
+  function go(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle("ativo", k === current));
+    const s = slides[current];
+    $("pos").textContent = `${current + 1} / ${slides.length}`;
+    $("titulo-slide").textContent = s.dataset.title || "";
+    $("progresso").firstElementChild.style.width = (100 * current / (slides.length - 1)) + "%";
+    history.replaceState(null, "", "#" + (current + 1));
+    hideTip();
+    const fn = onEnter[s.dataset.title];
+    if (fn) fn();
+  }
+
+  function fit() {
+    const vp = $("viewport");
+    const k = Math.min(vp.clientWidth / 1280, vp.clientHeight / 720) * 0.97;
+    $("stage").style.transform = `scale(${k})`;
+  }
+  addEventListener("resize", fit);
+
+  addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(current + 1); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(current - 1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(slides.length - 1);
+    else if (e.key === "t" || e.key === "T") toggleClock();
+    else if (e.key === "f" || e.key === "F") {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
+    }
+  });
+  $("ant").addEventListener("click", () => go(current - 1));
+  $("prox").addEventListener("click", () => go(current + 1));
+  let touchX = null;
+  addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  addEventListener("touchend", (e) => {
+    if (touchX === null || e.target.closest("input, button, a")) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1));
+    touchX = null;
+  });
+
+  // Cronômetro de 10 minutos, ligado com T.
+  let clockStart = null, clockTimer = null;
+  function toggleClock() {
+    const c = $("relogio");
+    if (c.hidden) {
+      c.hidden = false; clockStart = Date.now();
+      clockTimer = setInterval(() => {
+        const s = Math.floor((Date.now() - clockStart) / 1000);
+        c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} / 10:00`;
+        c.classList.toggle("passou", s >= 600);
+      }, 250);
+    } else { c.hidden = true; clearInterval(clockTimer); }
+  }
+
+  // ------------------------------------------------------------------ 4: tokens
+  onEnter["Tipo de treinamento e leitura"] = () => {
+    const box = $("tokens"); box.textContent = "";
+    const name = "canary.mail.cobalto";
+    [...name, ...Array(9).fill("PAD")].forEach((c, i) => {
+      const span = document.createElement("span");
+      span.textContent = c; if (c === "PAD") span.className = "pad";
+      span.style.animationDelay = (i * 0.03) + "s";
+      box.appendChild(span);
+    });
+  };
+
+  // ------------------------------------------------------------------ 5: λ
+  function updateLambda() {
+    const [l, r, f] = LAMBDA[+$("lambda").value];
+    $("lambda-v").textContent = num(l, l % 1 ? 2 : 0);
+    $("lambda-r").textContent = pct(r, 1);
+    $("lambda-f").textContent = pct(f, 2);
+  }
+  $("lambda").addEventListener("input", updateLambda);
+  updateLambda();
+
+  // ------------------------------------------------------------------ 6: ao vivo
+  const PRESETS = ["canary.mail.cobalto.test", "aen6dyl46u.eu-west.cdn.cobalto.test", "google.com",
+                   "mzxw6ytboi2dqnrrgq3tmnzzhe.t.example.com", "6222f8b896.cdn.nuvem.test", "github.com"];
+  let models = null, loading = null;
+  function loadModels() {
+    if (!loading) loading = (async () => {
+      const manifest = await (await fetch("../models/index.json")).json();
+      const out = [];
+      for (const entry of manifest) {
+        const json = await (await fetch("../models/" + entry.file)).json();
+        out.push({ ...entry, model: window.SixEyes.prepare(json) });
+      }
+      models = out; return out;
+    })();
+    return loading;
+  }
+  function heatColor(err) {
+    const t = Math.max(0, Math.min(1, err / 8));
+    return `color-mix(in srgb, var(--alarm) ${Math.round(t * 85)}%, var(--paper))`;
+  }
+  function renderLive() {
+    const out = $("vivo-saida");
+    const raw = $("vivo-input").value.trim();
+    if (!models) { out.innerHTML = '<p class="nota">Carregando os modelos…</p>'; return; }
+    out.textContent = "";
+    for (const m of models) {
+      let r;
+      try { r = window.SixEyes.score(m.model, raw); }
+      catch (err) { out.innerHTML = `<p class="nota">${err.message}</p>`; return; }
+      const card = document.createElement("div"); card.className = "modelo";
+      const ok = !r.suspicious;
+      card.innerHTML = `<header><b>CharAE ${m.label}</b><span class="veredito ${ok ? "ok" : "ruim"}">${ok ? "normal" : "suspeito"}</span></header>`;
+      const heat = document.createElement("div"); heat.className = "heat";
+      r.characters.forEach((c, i) => {
+        const span = document.createElement("span");
+        span.textContent = c; span.style.background = heatColor(r.errors[i]);
+        withTip(span, `“${c}” na posição ${i}: erro ${num(r.errors[i], 2)}`);
+        heat.appendChild(span);
+      });
+      card.appendChild(heat);
+      const lo = -3, hi = Math.max(20, r.threshold * 2.5);
+      const pos = (v) => (100 * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) + "%";
+      const regua = document.createElement("div"); regua.className = "regua";
+      regua.style.setProperty("--lim", pos(r.threshold));
+      regua.innerHTML = `<div class="trilho"></div><div class="lim"></div><div class="ponto" style="left:${pos(lo)};background:${ok ? "var(--ok)" : "var(--alarm)"}"></div>`;
+      card.appendChild(regua);
+      const sc = document.createElement("div"); sc.className = "score";
+      sc.innerHTML = `<span>score <b>${num(r.score, 2)}</b></span><span>limiar P99 <b>${num(r.threshold, 2)}</b></span>`;
+      card.appendChild(sc);
+      out.appendChild(card);
+      requestAnimationFrame(() => requestAnimationFrame(() => { regua.querySelector(".ponto").style.left = pos(r.score); }));
+    }
+  }
+  const presets = $("presets");
+  for (const p of PRESETS) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = p;
+    b.addEventListener("click", () => { $("vivo-input").value = p; renderLive(); });
+    presets.appendChild(b);
+  }
+  $("vivo-form").addEventListener("submit", (e) => { e.preventDefault(); renderLive(); });
+  onEnter["Normal ou suspeito? (ao vivo)"] = () => {
+    loadModels().then(renderLive).catch(() => {
+      $("vivo-saida").innerHTML = '<p class="nota">Não foi possível carregar os modelos. Abra esta página pelo site (GitHub Pages ou um servidor local), não como arquivo.</p>';
+    });
+  };
+
+  // ------------------------------------------------------------------ 7: benchmark
+  const bench = { metric: "recall", policy: "p99" };
+  function renderBench() {
+    const data = METRICS[bench.policy];
+    const isFpr = bench.metric === "fpr";
+    const max = isFpr ? (bench.policy === "p99" ? 0.03 : 0.3) : 1;
+    const ticks = isFpr ? [0, max / 3, 2 * max / 3, max] : [0, 0.25, 0.5, 0.75, 1];
+    hbars($("bench"), SYSTEMS.map((s) => ({
+      label: s, value: data[s][bench.metric], color: COLOR[s],
+      text: bench.metric === "roc_auc" ? num(data[s].roc_auc, 4) : pct(data[s][bench.metric], isFpr ? 2 : 1),
+      tip: `<b>${s}</b><br>Precisão ${pct(data[s].precision)} · Recall ${pct(data[s].recall)}<br>FPR ${pct(data[s].fpr, 2)} · F1 ${num(data[s].f1, 3)}<br>${data[s].fp} falsos positivos · ${data[s].fn} túneis perdidos`,
+    })), { max, ticks, tickFmt: (v) => bench.metric === "roc_auc" ? num(v, 2) : pct(v, isFpr ? 1 : 0) });
+    $("bench-nota").textContent = (bench.policy === "p99"
+      ? "Limiar P99: percentil 99 dos normais da validação."
+      : "Limiar de melhor F1 na validação: os baselines ganham recall, mas o FPR explode.")
+      + " Teste: 4.073 consultas, 37% suspeitas. Passe o mouse nas barras.";
+  }
+  function segmented(id, key, render) {
+    const group = $(id);
+    group.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      group.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      bench[key] = b.dataset.v; render();
+    }));
+  }
+  segmented("metrica", "metric", renderBench);
+  segmented("politica", "policy", renderBench);
+  renderBench();
+
+  // ------------------------------------------------------------------ 8: nomes reais
+  vbars($("reais"), [
+    { label: "CharAE v2\nsó laboratório", value: 0.9995, color: "var(--char)", text: "99,95%", tip: "CharAE v2: 1.999 de 2.000 nomes do top do Tranco marcados" },
+    { label: "HybridAE v2\nsó laboratório", value: 0.999, color: "var(--hyb)", text: "99,9%", tip: "HybridAE v2: 1.998 de 2.000" },
+    { label: "DenseAE v2\nsó laboratório", value: 0.609, color: "var(--dense)", text: "60,9%", tip: "DenseAE v2: 1.218 de 2.000" },
+    { label: "CharAE\n+ nomes reais", value: 0.009, color: "var(--ok)", text: "0,9%", tip: "Prévia v3 (uma seed): 0,9% de 6.113 marcas nunca vistas; aceita os 20 domínios famosos testados" },
+  ], { max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], tickFmt: (v) => pct(v, 0) });
+
+  // ------------------------------------------------------------------ A4: escala
+  vbars($("escala-dados"), [
+    { label: "v1", value: 9911, color: "var(--action)", text: "9.911", tip: "dataset-v1: túneis com sufixo .tunnel (atalho)" },
+    { label: "v2", value: 20000, color: "var(--action)", text: "20.000", tip: "dataset-v2: gerador sem sufixo fixo, 15% suspeitas" },
+    { label: "v3", value: 52401, color: "var(--action)", text: "52.401", tip: "dataset-v3: v2 + nomes reais do Tranco e enxertos" },
+  ], { width: 520, height: 330, max: 60000, ticks: [0, 20000, 40000, 60000], tickFmt: (v) => (v / 1000) + " mil" });
+  vbars($("escala-params"), [
+    { label: "DenseAE", value: 4378, color: "var(--dense)", text: "4.378" },
+    { label: "CharAE", value: 147273, color: "var(--char)", text: "147.273" },
+    { label: "HybridAE", value: 152179, color: "var(--hyb)", text: "152.179" },
+  ], { width: 520, height: 330, max: 160000, ticks: [0, 50000, 100000, 150000], tickFmt: (v) => (v / 1000) + " mil" });
+
+  // ------------------------------------------------------------------ A5: famílias
+  (function heatmap() {
+    const box = $("familias");
+    const cw = 130, ch = 62, left = 190, top = 34;
+    const s = svg(left + cw * FAMILIES.length, top + ch * SYSTEMS.length + 6);
+    FAMILIES.forEach((f, j) => el(s, "text", { x: left + j * cw + cw / 2, y: 20, "text-anchor": "middle", style: "font-size:16px;fill:var(--muted)" }, f));
+    SYSTEMS.forEach((sys, i) => {
+      el(s, "text", { x: left - 14, y: top + i * ch + ch / 2 + 6, "text-anchor": "end", class: "rot" }, sys);
+      FAMILIES.forEach((f, j) => {
+        const v = FAMILY[sys][f];
+        const cell = el(s, "rect", { x: left + j * cw + 2, y: top + i * ch + 2, width: cw - 4, height: ch - 4, rx: 4,
+          style: `fill:color-mix(in srgb, var(--char) ${Math.round(8 + v * 92)}%, var(--sheet))` });
+        el(s, "text", { x: left + j * cw + cw / 2, y: top + i * ch + ch / 2 + 6, "text-anchor": "middle",
+          style: `font-size:17px;font-weight:600;pointer-events:none;fill:${v > 0.55 ? "#fff" : "var(--ink)"}` }, Math.round(100 * v) + "%");
+        withTip(cell, `<b>${sys}</b> · ${f}<br>${pct(v)} dos túneis detectados`);
+      });
+    });
+    box.appendChild(s);
+  })();
+
+  // ------------------------------------------------------------------ A6: prevalência
+  function renderPrev() {
+    const p = PREVALENCE[+$("prev").value];
+    $("prev-v").textContent = pct(p, p < 0.01 ? 1 : 0);
+    const data = METRICS.p99;
+    hbars($("prev-graf"), SYSTEMS.map((s) => {
+      const { recall: r, fpr: f } = data[s];
+      const prec = (r * p) / (r * p + f * (1 - p));
+      const tp = 10000 * p * r, fp = 10000 * (1 - p) * f;
+      return { label: s, value: prec, color: COLOR[s],
+        text: `${pct(prec, 0)} · ${intBR(tp + fp)} alertas, ${intBR(fp)} falsos`,
+        tip: `<b>${s}</b> com ${pct(p, p < 0.01 ? 1 : 0)} de túneis<br>A cada 10 mil consultas: ${intBR(tp)} túneis pegos, ${intBR(fp)} alarmes falsos` };
+    }), { rowH: 56, room: 340, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], tickFmt: (v) => pct(v, 0), width: 1120 });
+  }
+  $("prev").addEventListener("input", renderPrev);
+  renderPrev();
+
+  // ------------------------------------------------------------------ início
+  fit();
+  const start = parseInt(location.hash.slice(1), 10);
+  go(Number.isFinite(start) ? start - 1 : 0);
+})();
