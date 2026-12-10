@@ -287,6 +287,14 @@ def compare(n: Numbers, seed: str) -> str:
                n.value("hybrid", seed, "fpr", "normais_tranco"))
     except KeyError:
         return "Os autoencoders de caracteres encontram muito mais túneis que os baselines."
+    sc = n.spread("lexical", "fpr", "normais_tranco")
+    sh = n.spread("hybrid", "fpr", "normais_tranco")
+    if sc and sh and sc[2] > 1 and sh[2] > 1:
+        # Diferença de FPR menor que o desvio entre seeds é a mesma faixa, não uma troca.
+        if abs(sc[0] - sh[0]) <= max(sc[1], sh[1]):
+            leader = "CharAE" if char[0] >= hyb[0] else "HybridAE"
+            return (f"{leader} encontra mais túneis; nos nomes reais os dois erram na mesma faixa "
+                    f"(diferença dentro do desvio entre seeds).")
     if char[0] >= hyb[0] and char[1] > hyb[1]:
         return "CharAE encontra mais túneis; HybridAE erra menos em nomes reais. Há uma troca, não um vencedor."
     if hyb[0] >= char[0] and hyb[1] > char[1]:
