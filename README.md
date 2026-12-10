@@ -426,9 +426,10 @@ não autoriza bloqueio automático.
 
 ## Uso de IA
 
-O projeto foi feito com auxílio de modelos de IA: GLM 5.3 Flash e Kimi K3.1 Pro
-(via NVIDIA NIM); Kimi K3, ChatGPT Terra 6 e ChatGPT Sol 6 (via GitHub Copilot, no
-início do projeto); todo o resto com Claude Opus 5.5 (xhigh), da Anthropic.
+O projeto foi feito com auxílio de modelos de IA. No início do projeto, foram usados
+GLM 5.3 Flash e Kimi K3.1 Pro, via NVIDIA NIM, e Kimi K3, ChatGPT Terra 6 e ChatGPT
+Sol 6, via GitHub Copilot. Todo o resto foi feito com Claude Opus 5.5 xhigh, da
+Anthropic.
 
 ## Referências
 
