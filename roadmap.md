@@ -15,22 +15,37 @@ O requisito acadêmico está em
 
 ## Estado atual
 
-A `master` tem o texto do dataset-v2 (PR #2, mergeada) e o PDF da apresentação
-de 03/12 (12 slides). A suíte da `master` tem **4 erros** desde o commit
-`024b850`: o README perdeu o front matter do Space e
-`tests/test_space_bundle.py` depende dele (286 testes passam; medido em
-09/12/2026). O trabalho do modelo v3 acontece na branch `v3-nomes-reais`.
+Atualizado em 09/12/2026, 22h. A `master` tem o v3 desde o merge da PR #3 pelo
+autor (`89fab27`): dataset-v3 com nomes reais do Tranco, avaliação por
+subconjunto com intervalos de confiança e baselines, figuras novas, README
+reescrito com blocos gerados, slides gerados, roteiro de 8 slides e demo
+estática com monitor ao vivo. A demo responde em
+<https://pessoa736.github.io/SixEyesDNS/>, servida da branch `gh-pages` (decisão
+3). O trabalho segue na branch `v3-fechamento`.
+
+O que falta para a entrega:
+
+- os cinco blocos gerados do README (`destaque`, `dados-v3`, `antes-depois`,
+  `tabela-v3`, `galeria`) estão **vazios na `master`**: saem de
+  `results/evaluation-v3/`, que só existe depois da fila de treinos (bloco 1) e
+  da avaliação final (bloco 2);
+- o `doc/apresentacao.pdf` da `master` ainda é o de 03/12 (bloco 6);
+- a suíte da `master` tem **1 falha** que depende da ordem dos testes: 309
+  passam, 1 falha, 1 é pulado (medido em 09/12, 22h; bloco 0);
+- a [análise crítica do v3](#análise-crítica-do-v3-09122026) achou limites que
+  precisam entrar no texto, nas figuras e no roteiro antes da apresentação
+  (blocos 2, 3, 5 e 6).
 
 ![Fases do projeto](doc/figures/roadmap.png)
 
 | Fase | Estado | O que falta |
 |---|---|---|
 | 1 — Estrutura e schema | concluída | — |
-| 2 — Dados | dataset-v2 versionado; Tranco top-100k baixado (fora do Git) | bloco 1 (dataset-v3) |
-| 3 — Modelos, treino e avaliação | v2 concluída; v3 em prévia | blocos 1 e 2 |
-| 4 — Demonstração | Gradio local pronto; Space não publicado | bloco 4 (página estática) |
-| 5 — Relatório e apresentação | texto e PDF do v2 na `master` | blocos 3, 5 e 6 |
-| 6 — Robustez | v2 sem variância | blocos 1 (seeds do v3) e 8 |
+| 2 — Dados | dataset-v2 versionado; dataset-v3 montado, fora do Git, com `summary.json` versionado | v4 com subdomínios (bloco 8) |
+| 3 — Modelos, treino e avaliação | v2 concluída; v3 com a seed 42 dos três modos, seeds 43 e 44 na fila | blocos 1 e 2 |
+| 4 — Demonstração | página estática com monitor ao vivo no Pages; Gradio local | regra de alerta não avaliada (bloco 8) |
+| 5 — Relatório e apresentação | README, slides e roteiro do v3 na `master`, sem os números finais | blocos 3, 5, 6 e 7 |
+| 6 — Robustez | seeds do v3 em andamento; análise crítica feita | blocos 1, 2 e 8 |
 
 ## Decisões do autor
 
@@ -49,12 +64,20 @@ que mais informação para reconstruir ajuda a achar suspeitas (ver
   gráficos são refeitos, com métricas novas;
 - depois: atualizar o site pessoal e mandar ao Drive um guia resumido de como
   apresentar de forma formal;
-- as partes deste roadmap são executadas por sessões automáticas a cada 5
-  horas (o intervalo de reset do limite de uso), na branch `v3-nomes-reais`;
-  a `master` e o site só mudam com o merge do autor.
+- sessões automáticas a cada 5 horas (o intervalo de reset do limite de uso)
+  verificam o que foi feito e continuam o trabalho começado no chat; a `master`
+  e o site só mudam com o merge do autor.
 - do kanban do autor: memes e JJK limitados a 5% do treino.
 - uma função pretendida do modelo é ficar ligado a um DNS, lendo o log e
   avisando o suporte; a demo estática simula isso (monitor ao vivo).
+
+**09/12/2026, noite:**
+
+- o autor fez o merge da PR #3 (`v3-nomes-reais`) na `master`;
+- pediu uma análise crítica do projeto, centrada em problemas e no que poderia
+  mudar, e que tudo dela entrasse neste roadmap: seção [Análise crítica do
+  v3](#análise-crítica-do-v3-09122026), itens nos blocos 0 a 8 e decisões 8 a
+  11.
 
 ## Modelo v3: diagnóstico e plano (09/12/2026)
 
@@ -126,6 +149,86 @@ vence. O v3 mantém as arquiteturas do v2 e troca os **dados**; o BlindSpotAE
 vira comparação opcional, no fim da fila do bloco 1. Nada disso vai para o
 README antes do bloco 1, com o pipeline do repositório e várias seeds.
 
+### Análise crítica do v3 (09/12/2026)
+
+Medições não versionadas com o CharAE v3 seed 42, o único treino pronto, e o
+limiar do checkpoint (2,596). Scripts em `~/.hermes/sixeyes-v3/analise/`. As
+seeds 43 e 44 podem mudar os números; cada item abaixo diz em que bloco a
+medição vira módulo versionado.
+
+**1. "Nome real" no v3 é domínio registrável curto.** A lista Tranco usada
+guarda só domínios pagáveis: dos 6.106 nomes reais do teste, 5.604 têm 2
+rótulos, 500 têm 3 (todos domínios registráveis sob sufixos de dois níveis, como
+`co.uk`, `com.br` e `go.jp`) e 2 têm 4. Nome com subdomínio de verdade
+praticamente não existe no teste, então o número de rótulos não mostra efeito
+(1,34% com 2 rótulos, 1,2% com 3). O falso positivo cresce com o tamanho e com a
+cara de nome de máquina:
+
+| Nomes reais do teste | Nomes | FPR |
+|---|---:|---:|
+| todos | 6.106 | 1,3% |
+| 20 a 30 caracteres | 240 | 12,5% |
+| mais de 30 caracteres | 5 | 5 de 5 |
+| 3 ou mais dígitos | 85 | 23,5% |
+| hífen no primeiro rótulo | 488 | 3,5% |
+| 2 ou mais hífens no primeiro rótulo | 50 | 26,0% |
+| punycode (`xn--`) | 9 | 8 de 9 |
+
+**2. Formatos de infraestrutura real são sinalizados.** Dezoito nomes montados a
+partir de formatos públicos, não capturados de tráfego: 15 sinalizados. Reversa
+`in-addr.arpa` fora da rede do laboratório, lista de bloqueio da Spamhaus,
+`_dmarc.ufrn.br`, SRV do Active Directory, Akamai, CloudFront,
+`googlevideo.com`, EC2, ELB e S3 da AWS, Azure Front Door, Netflix, McAfee e
+Sophos; o push da Apple ficou em 2,60. Passaram WhatsApp, Teams e
+`sso.acesso.gov.br`. Os 464 PTR normais do treino são todos da rede 172.30 do
+laboratório: o modelo decorou a rede, não o formato. McAfee e Sophos fazem
+consultas de reputação codificadas no nome, ou seja, são túneis legítimos na
+estrutura.
+
+**3. Risco na demonstração.** `www.ect.ufrn.br` (2,95), `ava.imd.ufrn.br`
+(2,93), `raw.githubusercontent.com` (2,86) e `www.mercadolivre.com.br` (2,79)
+dão suspeita. `sigaa`, `portal`, `sigeventos` e `autenticacao.ufrn.br`,
+`www.youtube.com`, `github.com` e `nubank.com.br` passam.
+
+**4. O laboratório avalia a si mesmo.** FPR 0 em todos os perfis normais do
+laboratório, inclusive `normal_hard`, porque o modelo treinou com o mesmo
+gerador. A família `dictionary` tem recall 1,000 porque só as suspeitas ligam de
+3 a 6 palavras por hífen (`traffic_profiles.py`); é o atalho do item 1 visto do
+outro lado. As sete famílias vêm do gerador Python, não de ferramentas reais. Os
+enxertos copiam os payloads das suspeitas do laboratório com a zona trocada:
+cada payload aparece duas vezes no teste, os recalls do laboratório e dos
+enxertos não são independentes e o bootstrap por domínio fica otimista. Recall
+por família: `short` 0,874, `mixed` 0,943, as demais de 0,976 a 1,000.
+
+**5. Da métrica por nome ao alerta.** O FPR é contado por nome único; não há
+medida ponderada pela popularidade, e o top-1000 tem só 214 nomes no teste (IC
+até 1,8%). Com 0,1% de consultas maliciosas, a precisão esperada no limiar atual
+é 8,1% (`robustness.csv`). A regra por zona do monitor, que é o que tornaria o
+sinal usável pelo suporte, não foi avaliada.
+
+**6. Engenharia.** O nome é cortado em 64 caracteres e o Tranco foi filtrado até
+60: o treino não tem nome longo legítimo, e túneis reais usam até 253. O
+`model.pt` do v3 está fora do Git, mas os mesmos pesos estão públicos em
+`web/models/v3.json`. Há duas pipelines de avaliação (`evaluate.py` do v2, 1.187
+linhas, e `robustness.py` do v3) e os artefatos do v2 seguem na raiz. Não há CI.
+No navegador, cada nome novo custa cerca de 13 ms. `source/report_figures.py`
+muda o estilo global do Matplotlib ao ser importado, o que quebra um teste do v2
+(bloco 0).
+
+**O que se sustenta.** Com o limiar de cada sistema calibrado para o mesmo FPR
+nos nomes reais da validação, o CharAE ganha da entropia com folga, sem depender
+dos normais do laboratório. Hoje cada sistema é comparado no próprio P99, e a
+entropia sofre com o `normal_hard` do laboratório (FPR 11,2% nele).
+
+| FPR alvo nos nomes reais | CharAE: recall lab / enxerto | Entropia: recall lab / enxerto |
+|---|---|---|
+| 0,1% | 0,832 / 0,892 | 0,518 / 0,610 |
+| 0,5% | 0,936 / 0,971 | 0,639 / 0,717 |
+| 1% | 0,960 / 0,985 | 0,691 / 0,756 |
+
+Itens: blocos 0, 2, 3, 5 e 6 antes da apresentação, marcados **antes da
+entrega**; bloco 8 depois. Decisões 8 a 11.
+
 ### Decisões pendentes do autor
 
 Responder por número. Sem resposta, as sessões automáticas seguem o padrão.
@@ -135,15 +238,30 @@ Responder por número. Sem resposta, as sessões automáticas seguem o padrão.
    opcional. **Padrão: sim.**
 2. Manter os nomes do Tranco fora do Git (versionar só contagens, ID da lista,
    sha256 e o script que baixa). **Padrão: sim.**
-3. Ativar o GitHub Pages do repositório com origem GitHub Actions para a demo
-   estática. **Padrão: sim** (é reversível nas configurações do repositório).
+3. GitHub Pages. **Situação (09/12):** ativo, servindo a branch `gh-pages`,
+   publicada por `./scripts/demo/publish-pages.sh origin/master`. O token do
+   `gh` não tem o escopo `workflow`, e o GitHub recusa qualquer push que crie
+   arquivo em `.github/workflows` sem ele. Trocar para a origem GitHub Actions
+   exige `gh auth refresh -h github.com -s workflow` pelo autor. **Padrão:
+   manter a `gh-pages` até a apresentação.**
 4. "Memes e JJK em 5% do treino": cada perfil limitado a 5% dos normais do
    treino, ou os dois somados. **Padrão: cada um.**
 5. Uma lista de nomes conhecidos (*allowlist*) na demo. **Padrão: não**; o
    veredito vem só do modelo, e o rank do Tranco aparece como informação.
 6. Apagar `oryx-build-commands.txt`. **Padrão: manter** até resposta.
-7. Site pessoal: PR aberta e merge pelo autor. **Padrão: sim**, sem merge
-   automático.
+7. Site pessoal: PR #6 aberta
+   (<https://github.com/pessoa736/pessoa736.github.io/pull/6>), merge pelo
+   autor. **Padrão: sim**, sem merge automático.
+8. Fazer antes da apresentação, sem retreinar, os itens marcados **antes da
+   entrega** nos blocos 0, 2, 3, 5 e 6. **Padrão: sim** (cerca de 2 horas de
+   CPU, sem GPU).
+9. Demonstração: manter os exemplos e usar `www.ect.ufrn.br` de propósito para
+   mostrar o limite, em vez de trocar exemplos e evitar o tema. **Padrão: usar
+   de propósito.**
+10. Versionar `results/v3/lexical-s42/model.pt`, já que os mesmos pesos estão
+    públicos em `web/models/v3.json`. **Padrão: não**, até resposta.
+11. Fazer o v4 (normais com subdomínios e o resto do bloco 8) só depois de
+    15/12. **Padrão: sim.**
 
 ## Pendências em ordem de execução
 
@@ -157,135 +275,122 @@ v3 citado só como próximo passo.
 
 ### 0. Consertar a `master`
 
-- [ ] Fazer `source/space_bundle.py` gerar o front matter do Space (title, sdk,
-      `sdk_version` igual ao pin do gradio, `app_file`...) em vez de lê-lo do
-      README, que o autor deixou sem ele em `024b850`, e ajustar
-      `tests/test_space_bundle.py`. Hoje a suíte tem 4 erros.
+- [ ] **Antes da entrega.** `source/report_figures.py` muda o `plt.rcParams`
+      global ao ser importado (fontes e `axes.titlelocation: left`): toda figura
+      feita depois no mesmo processo herda o estilo, e
+      `tests/test_plots.py::test_draw_confusion_matrix_shows_counts_and_percentages_per_real_class`
+      falha quando roda depois de `tests/test_report_figures.py`, porque o
+      título vai para a esquerda e `get_title()` volta vazio. Aplicar o estilo
+      com `plt.rc_context` só dentro das funções de figura e testar que importar
+      o módulo não muda o `rcParams`. Erro introduzido em `6922a59`.
 - [ ] Apagar `oryx-build-commands.txt` (artefato do Codespaces) se o autor
-      confirmar que não usa; renomear `doc/Descrio_do_Trabalho.pdf` para
-      `doc/info/Descricao_do_Trabalho.pdf`.
+      confirmar que não usa (decisão 6).
 
 ### 1. Dataset-v3 e modelo v3 (GPU)
 
-- [ ] `source/real_names.py` + `scripts/data/fetch-tranco.sh`: baixa a lista
-      `JZW4Y` (top 100.000, pública por ID), confere o sha256 e monta o
-      dataset-v3 **sem Docker**: dataset-v2 versionado + nomes do Tranco como
-      normais (ranks 1 a 30.000), split por marca com hash sha256 da etiqueta
-      registrável, memes (`normal_meme`) e JJK (`normal_jjk`) limitados a 5% dos
-      normais do treino cada (pedido do autor), suspeitas **enxertadas** sob
-      domínios reais não vistos na validação e no teste, e um teste que
-      garante que nenhum TLD separa as classes. Saída em
-      `data/processed/v3/`, ignorada pelo Git (licenças dos provedores);
-      versionado só o `summary.json` com contagens, ID da lista e sha256.
-      Metadados de auditoria em arquivo separado das features (antigo item de
-      separar features e metadados).
-- [ ] Treinar no v3, numa **fila única** em segundo plano para a GPU não ficar
-      parada entre sessões, nesta ordem: CharAE com seeds 42, 43 e 44 (cerca
-      de 25 min cada: na prévia parou na época 464 a 3,3 s/época); HybridAE
-      com seeds 42, 43 e 44; DenseAE seed 42. `--fresh`,
-      `HSA_OVERRIDE_GFX_VERSION=10.3.0`, temperatura da GPU sob vigilância (87
-      °C no *hotspot* em 09/12). Substitui o antigo item de repetir o treino com
-      várias seeds e o de comparar CharAE e HybridAE com várias seeds.
+- [ ] Treinar no v3 numa **fila única**, um treino por vez na GPU: CharAE e
+      HybridAE com as seeds 42, 43 e 44 e DenseAE com a seed 42, `--fresh`,
+      `HSA_OVERRIDE_GFX_VERSION=10.3.0`, temperatura sob vigilância. **Feitos
+      (09/12, status 0):** lexical-s42 (early stopping na época 394), hybrid-s42
+      e semantic-s42. **Em andamento:** lexical-s43, relançado às 21h28 como
+      unidade do systemd do usuário (`sixeyes-fila`), depois de a fila morrer às
+      20h38 junto com o shell da sessão. Faltam hybrid-s43, lexical-s44 e
+      hybrid-s44; pelos tempos da seed 42, termina perto das 23h30 de 09/12.
 - [ ] Opcional, só depois da fila acima: `BlindSpotAE` em `source/models.py`
       (modo `masked`, arquitetura `blind-spot-v1`; código da prévia em
       `~/.hermes/sixeyes-v3/proto_v3.py`): pilhas causais dilatadas feitas como
       deslocamento + `Linear` (a `nn.Conv1d` dilatada levou 17 s/época na
       prévia, com a GPU dividida, contra 1 s/época sozinha da versão com
-      `Linear`; comparação não controlada), teste da propriedade *blind spot*
-      e score em bits, para fechar o 2×2 arquitetura × dados com o pipeline do
+      `Linear`; comparação não controlada), teste da propriedade *blind spot* e
+      score em bits, para fechar o 2×2 arquitetura × dados com o pipeline do
       repositório.
-- [ ] **Go/no-go do v3** (até 12/12, 23h59): adotar se, na média das seeds e
-      com o limiar P99, o FPR em marcas do Tranco nunca vistas for ≤ 2%, o
-      recall nos enxertos ≥ 0,95 e o recall nas suspeitas do laboratório ≥
-      0,80. Registrar a decisão aqui e em `results/evaluation/`.
+- [ ] **Go/no-go do v3** (até 12/12, 23h59): adotar se, na média das seeds e com
+      o limiar P99, o FPR em marcas do Tranco nunca vistas for ≤ 2%, o recall
+      nos enxertos ≥ 0,95 e o recall nas suspeitas do laboratório ≥ 0,80.
+      Registrar a decisão aqui e em `results/evaluation-v3/`. A análise crítica
+      não muda o critério, mas o texto tem de dizer para qual população o FPR
+      vale: domínios registráveis do top-30.000.
 
 ### 2. Avaliação e métricas (CPU)
 
-- [ ] Estender `source/evaluate.py` aos conjuntos do v3: normais do
-      laboratório, Tranco não visto (top-1000, ranks 1 a 30.000, cauda),
-      suspeitas do laboratório e enxertos. Métricas: precisão, recall, F1,
-      FPR, ROC-AUC, PR-AUC, **pAUC até FPR 1%**, **recall a FPR fixa** (0,1% e
-      1%), **alertas por 10 mil consultas** em prevalências realistas,
-      **intervalos de confiança** (Wilson para proporções; bootstrap agrupado
-      por domínio, 1.000 reamostragens, para AUC), **média ± desvio entre
-      seeds** e **McNemar pareado** CharAE v3 × HybridAE v3 no mesmo teste.
-- [ ] `source/external_check.py` passa a avaliar o v3 e os enxertos, com o
-      controle que reproduz o `metrics.csv`.
+- [ ] Avaliação final quando a fila terminar: `python -m source.robustness` com
+      todas as seeds, saída em `results/evaluation-v3/`, versionada num commit
+      `data:`. Dela saem o README, os slides e o go/no-go.
+- [ ] **Antes da entrega.** Recall a FPR fixo **nos nomes reais**: em
+      `system_rows`, calibrar o corte no quantil dos `normal_tranco` da
+      validação (0,1%, 0,5% e 1%) e relatar o recall do laboratório e dos
+      enxertos e o FPR realizado nos reais do teste, para os autoencoders e os
+      baselines. Passa a ser a comparação principal com os baselines (prévia na
+      análise crítica).
+- [ ] **Antes da entrega.** FPR nos nomes reais por estrato, com Wilson: faixa
+      de comprimento, 3 ou mais dígitos, hífens no primeiro rótulo, punycode e
+      número de rótulos. Linhas novas no `robustness.csv`, com `subset` próprio.
+- [ ] **Antes da entrega.** `source/infra_check.py`, no molde do
+      `external_check.py`: lista versionada de nomes no formato de serviços
+      reais, montados de formatos públicos e rotulados assim (reversas fora do
+      laboratório, `_dmarc`, SRV, CDNs, nuvem, listas de bloqueio, antivírus por
+      DNS), mais nomes da UFRN e os casos da demonstração; score e veredito por
+      checkpoint em `results/evaluation-v3/infra_check.csv`;
+      `tests/test_infra_check.py`. Os nomes não vêm do Tranco, então podem ser
+      versionados.
+- [ ] `source/external_check.py` com o v3: o top-2000 do Tranco mistura marcas
+      do treino do v3 (split por marca), então só vale restrito às marcas do
+      teste. Decidir se o `robustness.py` e o `infra_check.py` o substituem.
 
 ### 3. Gráficos refeitos
 
-- [ ] Um módulo de figuras com estilo único (paleta Okabe-Ito, a mesma cor por
-      sistema em todas as figuras, fonte ≥ 11 pt no projetor, título que diz a
-      conclusão), uma figura por pergunta: pipeline v3; arquiteturas (com o
-      BlindSpotAE, se ele for treinado); curvas de treino de todas as seeds; ROC
-      com FPR em escala log e PR; distribuições de score com o limiar (normais
-      do lab, Tranco, suspeitas, enxertos); FPR em nomes reais antes × depois,
-      com IC; recall por família com IC; recall × FPR por limiar com o P99
-      marcado; alertas por 10 mil consultas × prevalência; mapa de surpresa por
-      caractere (`google.com` × payload); espaço latente; matrizes de confusão;
-      LOFO; ablação da agregação do score; variância entre seeds.
-- [ ] `doc/figuras.md` gerado: cada figura com legenda e o CSV de onde vêm os
-      números; teste que falha se alguma figura de `doc/figures/` ou
-      `results/**` não aparecer no README **e** na apresentação.
+- [ ] Figuras finais com todas as seeds (`python -m source.report_figures` e
+      `source.doc_figures` se o pipeline mudar), revisadas em grade no navegador
+      e versionadas.
+- [ ] **Antes da entrega.** Figura do FPR nos nomes reais por forma do nome
+      (estratos do bloco 2) e figura do `infra_check` (score de cada formato
+      contra o limiar), registradas em `source/figure_index.py`.
+- [ ] `doc/figuras.md` gerado a partir de `source/figure_index.py`: cada figura
+      com legenda e o CSV de onde vêm os números.
+- [ ] Figuras do plano que ficaram fora do `report_figures.py`: espaço latente,
+      matrizes de confusão do v3, LOFO e ablação da agregação do score. **Depois
+      da entrega**, se couber.
 
 ### 4. Demonstração estática (GitHub Pages)
 
-Substitui o Space como meio de demonstração. O fine-tuning continua no Gradio
-local (`./scripts/demo/gradio.sh`), que também passa a carregar o v3.
-
-- [ ] `python -m source.export_web`: pesos em JSON (float32 em base64),
-      vocabulário, limiar e estatísticas do score de cada modelo exportado.
-- [ ] `web/` em HTML e JavaScript puros, sem dependência: normalização e
-      tokenização portadas de `source/features.py`; inferência do CharAE v2 e do
-      CharAE v3 lado a lado (mesma rede, dados diferentes: antes × depois); mapa
-      de surpresa por caractere; aba **Analisar log** (antigo item da aba de log
-      no Gradio): upload local de `.log`/`.txt` dnsmasq, BIND9 ou Unbound,
-      tabela deduplicada por domínio e agregada por zona, ordenada pelo score. O
-      log **não sai do navegador**, o que resolve a questão de privacidade do
-      Space.
-- [ ] Teste de paridade Python × JavaScript (node) em 200 domínios:
-      |score_js − score_py| < 1e-4.
-- [ ] `.github/workflows/pages.yml` publicando `web/` e Pages ativado com origem
-      GitHub Actions ([decisão pendente](#decisões-pendentes-do-autor) 3).
-      Endereço esperado:
-      <https://pessoa736.github.io/SixEyesDNS/>.
+- [ ] Depois da avaliação final, conferir se a seed 42 continua representativa,
+      perto da média das seeds; se não, reexportar a seed mais próxima da média
+      (`python -m source.export_web`) e republicar com
+      `./scripts/demo/publish-pages.sh origin/master`.
 
 ### 5. README (o trabalho escrito)
 
-- [ ] Reescrever com o v3 (ou o v2, se o ponto de corte cair): introdução,
-      técnicas, resultados com análise crítica, conclusões e referências novas
-      (Vincent et al. 2008 para o autoencoder com ruído; Krull et al. 2019 e
-      Laine et al. 2019 só se o BlindSpotAE entrar; Le Pochat et al. 2019).
-      Todas as figuras: as principais no corpo e as demais em blocos
-      `<details>`. Números conferidos célula a célula contra
-      `results/evaluation/metrics.csv` (tolerância 5e-5). Link para a demo.
+- [ ] Preencher os blocos gerados com a avaliação final (`python -m
+      source.readme_blocks`; o `--check` roda na suíte) e levar à `master` por
+      PR.
+- [ ] **Antes da entrega.** Análise crítica com números, só dos CSV do bloco 2:
+      a população do FPR (domínios registráveis do top-30.000), os estratos e o
+      `infra_check`, os artefatos do laboratório (FPR 0 nos normais do
+      laboratório, `dictionary` com recall 1,000, enxertos com payload
+      repetido), a precisão esperada a 0,1% de prevalência e a regra por zona
+      não avaliada. Tirar o FPR do laboratório dos destaques.
 
 ### 6. Apresentação (≤ 10 minutos)
 
-- [ ] `source/slides.py`: gera `doc/apresentacao.pdf` (Matplotlib, 16:9) lendo os
-      números de `results/`: **8 slides** (título; problema; dados, com os nomes
-      reais; modelos; resultado no laboratório; nomes reais antes × depois;
-      demo; limites e conclusões) e um **apêndice** com todas as figuras, só
-      para perguntas.
-- [ ] Reescrever `doc/roteiro-apresentacao.md`: fala por slide com tempo
-      (total ≤ 9 min 30 s), plano B (capturas da demo e PDF offline) e
-      perguntas prováveis. Inclui o antigo item do plano B.
+- [ ] Gerar `doc/apresentacao.pdf` com os números finais (`python -m
+      source.slides`), revisar página a página e versionar.
+- [ ] **Antes da entrega.** Slide 8, de limites: a população do FPR e um exemplo
+      de formato de infraestrutura sinalizado. No roteiro: a resposta para
+      `www.ect.ufrn.br` (decisão 9) e as perguntas "funciona numa rede de
+      verdade?" e "por que o laboratório tem FPR 0?".
 
 ### 7. Entrega
 
-- [ ] Abrir a PR `v3-nomes-reais` → `master` e pedir a revisão do autor; o
-      merge é dele, até **segunda 14/12, 22h** (o professor lê a `master` em
-      15/12).
+- [ ] PR `v3-fechamento` → `master` com os blocos 0, 2, 3, 5 e 6; o merge é do
+      autor, até **segunda 14/12, 22h** (o professor lê a `master` em 15/12).
 - [ ] Conferir a planilha da turma: a linha de 24/11/2026 traz o título
       aprovado, a categoria, o link e o status "Aprovado", com uma célula vazia
       entre "Outro" e o link.
 - [ ] Sugerir, sem executar, os comandos `gh repo edit` e a criação da tag
       `entrega-u3` no dia da entrega.
-- [ ] Site pessoal (`pessoa736.github.io`): entrada do SixEyesDNS em
-      `src/data/projects.json` (área "ia e redes", links para o repositório, a
-      demo e o PDF), feita num `git worktree` a partir de `origin/main`, porque
-      o clone local tem trabalho da galeria sem commit. PR no repositório do
-      site; o merge, que publica, é do autor.
+- [ ] Site pessoal: merge da PR #6 pelo autor
+      (<https://github.com/pessoa736/pessoa736.github.io/pull/6>) e conferir
+      `/projetos/SixEyesDNS/` no ar depois do deploy.
 - [ ] Guia resumido da apresentação formal (docx com as regras de formatação do
       autor) na pasta do Drive "UFRN 2026.2 – entregas": versão 1 depois do
       bloco 6, versão final na segunda 14/12.
@@ -295,8 +400,8 @@ local (`./scripts/demo/gradio.sh`), que também passa a carregar o v3.
 - [ ] Passar `weights_only=True` explícito nos `torch.load`
       (`source/scoring.py`, `source/train.py`) e padronizar os imports de
       `scoring.py` com `finetune.py`.
-- [ ] Configurar CI no GitHub Actions para a suíte (o workflow do Pages do
-      bloco 4 não roda testes).
+- [ ] Configurar CI no GitHub Actions para a suíte. Exige o escopo `workflow` no
+      token do `gh` (`gh auth refresh -h github.com -s workflow`, pelo autor).
 - [ ] Medir se refazer o `StandardScaler` só com o log de adaptação
       (`source/finetune.py`) desloca a entrada em relação aos pesos treinados.
       **Hipótese, não medida.**
@@ -308,12 +413,56 @@ local (`./scripts/demo/gradio.sh`), que também passa a carregar o v3.
       domínio-pai numa janela (taxa de consultas, subdomínios únicos, rcode).
       É o caminho para os túneis de poucos bits por consulta (`short`,
       `dictionary`).
-- [ ] Serviço de alerta ao lado do resolvedor (`source/monitor.py`): acompanha
-      o log como o monitor da demo, usa o mesmo modelo e a mesma regra por zona
-      e manda o aviso para um canal do suporte (webhook do Discord ou do Slack,
-      ou e-mail). Antes, avaliar a regra de agregação com logs rotulados (taxa
-      de alertas falsos por hora e atraso até o alerta), porque hoje ela não é
-      medida. Substitui o antigo item do modo ao vivo para log do dnsmasq.
+- [ ] Serviço de alerta ao lado do resolvedor (`source/monitor.py`): acompanha o
+      log como o monitor da demo, usa o mesmo modelo e a mesma regra por zona e
+      manda o aviso para um canal do suporte (webhook do Discord ou do Slack, ou
+      e-mail). Antes, avaliar a regra de agregação em log longo do laboratório,
+      com túneis de ferramentas reais: alertas falsos por hora e atraso até o
+      alerta, porque hoje ela não é medida e a precisão por nome é de 8,1% a
+      0,1% de prevalência. A inferência do serviço fica em Python ou ONNX com
+      cache por nome; no navegador, cada nome novo custa cerca de 13 ms.
+      Substitui o antigo item do modo ao vivo para log do dnsmasq.
+- [ ] **v4: normais com subdomínios.** Trocar a fonte de nomes reais pela lista
+      diária da Tranco **com subdomínios**
+      (<https://tranco-list.eu/api/lists/date/latest?subdomains=true>, pública e
+      sem conta; mesma origem e mesmo regime de licença do v3), mantendo o split
+      por marca pelo domínio registrável. Risco: subdomínios gerados por
+      máquina, de CDN e nuvem, entram como normais e podem ensinar o modelo a
+      aceitar hash, o que derruba o recall de `hex` e `mixed`; medir as duas
+      coisas juntas. Em aberto: proporção entre domínios registráveis e nomes
+      com subdomínio, e o tamanho máximo.
+- [ ] **Score abaixo do domínio registrável e regras antes do modelo.** Separar
+      o nome em domínio registrável (Public Suffix List) e o resto, pontuar o
+      resto e usar a zona como contexto. Regras fixas para reversas
+      (`in-addr.arpa`, `ip6.arpa`), rótulos com sublinhado (`_dmarc`, SRV),
+      listas de bloqueio por DNS e reputação por DNS de antivírus. Risco: a
+      lista de permissão vira ponto cego para um túnel sob zona permitida;
+      decidir junto com a decisão 5.
+- [ ] **Nomes longos.** O nome é cortado em 64 caracteres e o Tranco foi
+      filtrado até 60. Medir o recall com payloads de 100 a 253 caracteres e
+      testar `max_length` 128 ou score por rótulo.
+- [ ] **Reversas do laboratório.** Os 464 PTR normais do treino são todos da
+      rede 172.30: gerar reversas de outras redes, ou tratá-las pela regra
+      acima.
+- [ ] **Túneis de ferramentas reais.** Gerar tráfego de iodine, dnscat2 e
+      dns2tcp no laboratório Docker e medir o recall por ferramenta; avaliar
+      também um conjunto público rotulado de exfiltração por DNS (a confirmar,
+      por exemplo o CIC-Bell-DNS-EXF-2021). Refazer a família `dictionary` sem o
+      padrão de palavras ligadas por hífen que só as suspeitas têm, para ela
+      deixar de ser trivial.
+- [ ] **Enxertos independentes e IC agrupado.** Enxertar payloads novos, não
+      cópias das suspeitas do laboratório, e fazer o bootstrap por marca e por
+      payload, não por domínio.
+- [ ] **FPR por consulta.** Ponderar o FPR dos nomes reais pela popularidade
+      (peso pelo rank do Tranco) para estimar alertas falsos por consulta, que é
+      o que o suporte sente, e ampliar o top-1000 no teste, hoje com 214 nomes.
+- [ ] **Limpeza da `master`.** Mover dataset e resultados do v2 para
+      `results/archive/` e `data/processed/archive/`; uma pipeline de avaliação
+      só, com o `robustness.py` absorvendo o que falta do `evaluate.py`; decidir
+      o `model.pt` do v3 (decisão 10).
+- [ ] Metadados de auditoria do dataset-v3 em arquivo separado das features
+      (resto do item do dataset-v3): hoje ficam na mesma linha, e só o assert de
+      `FEATURE_COLUMNS` impede o uso.
 
 ### 9. Despriorizado
 
@@ -414,8 +563,11 @@ resto é inferência, marcada como tal).
 - [x] O texto cobre introdução, técnicas, resultados, análise crítica e
       conclusões.
 - [x] A demo funciona ao vivo ou em replay offline (replay verificado).
-- [ ] A `master` contém o README com as cinco partes e a demonstração estática
-      responde no GitHub Pages.
+- [ ] A `master` contém o README com as cinco partes **e os números da avaliação
+      final do v3**, e a demonstração estática responde no GitHub Pages (a demo
+      responde desde 09/12).
+- [ ] `pytest` passa na `master`. Em 09/12, 22h: 309 passam, 1 falha de ordem
+      (bloco 0), 1 pulado.
 
 ## Histórico por fase
 
@@ -547,6 +699,15 @@ separação de features e metadados estão no bloco 1.
       10.000, 9.998 nomes válidos) para `data/external/tranco_top.csv`, fora do
       Git, e registrar ID, janela, provedores e filtros em
       `data/external/README.md`. A lista filtrada exige conta (bloco 9).
+- [x] Dataset-v3 sem Docker (`fc6221a`, 09/12/2026): `source/real_names.py` e
+      `scripts/data/fetch-tranco.sh` baixam a lista `JZW4Y` (top 100.000,
+      pública por ID), conferem o sha256 e montam o dataset a partir do v2
+      versionado com nomes do Tranco como normais (ranks 1 a 30.000), split por
+      marca (`sha256(marca) % 10`), `normal_meme` e `normal_jjk` limitados a 5%
+      dos normais cada, suspeitas enxertadas sob domínios reais na validação e
+      no teste e `tld_only_auc` no `summary.json` (0,6957 do v3 contra 0,7313 da
+      base). Treino: 29.394 linhas, 17.945 nomes reais; teste: 11.598 linhas,
+      6.106 reais, 1.428 enxertos. Só o `summary.json` é versionado.
 
 ### Fase 3 — Modelos, treino e avaliação
 
@@ -617,6 +778,18 @@ baselines, avaliação completa e retreino no dataset-v2 implementados.
       1.194 domínios normais do teste (o controle reproduz o `metrics.csv` por
       domínio). Com o TLD trocado por uma zona do laboratório: 95,8%, 88,1% e
       25,9%. Os ranks 2.001 a 4.000 (`--skip 2000`) dão o mesmo padrão.
+- [x] Avaliação do v3 por subconjunto (`source/robustness.py`; `15e316a`,
+      `b70436c`, `523f0f0`): normais do laboratório, Tranco não visto, top-1000,
+      suspeitas do laboratório e enxertos; Wilson nas proporções, bootstrap de
+      1.000 reamostragens por domínio nas AUCs, pAUC até 1%, recall a FPR de
+      0,1% e 1%, alertas por 10 mil consultas e precisão esperada por
+      prevalência, média e desvio entre seeds, McNemar CharAE × HybridAE,
+      famosos, e entropia e Isolation Forest calibrados como os autoencoders.
+      Usa o limiar gravado no checkpoint, o mesmo da demo. Substitui o antigo
+      item de estender o `evaluate.py`.
+- [x] Fila do v3, seed 42 (09/12/2026, status 0 nos três): lexical-s42 com early
+      stopping na época 394, hybrid-s42 e semantic-s42. Scripts de treino
+      respeitam `SPLITS_DIR` (`7ce1650`).
 
 ### Fase 4 — Demonstração
 
@@ -661,6 +834,9 @@ declara métricas sem teste independente.
       checkpoint e interface) abaixo de 500. A aba traz um log normal de
       exemplo, `scripts/demo/normal-example.txt` (600 domínios únicos).
       Os limites 50 e 500 são heurísticos, não calibrados.
+- [x] Cartão do Space gerado por `space_front_matter()` em
+      `source/space_bundle.py`, sem depender do README (`8c384ab`): os 4 erros
+      da suíte da `master` desde `024b850` sumiram.
 
 #### Plano da demonstração
 
@@ -674,6 +850,18 @@ determinístico e reproduzível.
       três cenários, regra de alerta por zona, aviso na tela e fila do suporte,
       e acompanhamento do arquivo de log de um resolvedor real no Chrome e no
       Edge (`web/monitor.js`, `tests/test_web_monitor.py`).
+- [x] `python -m source.export_web` (`6bf4fe2`): pesos do CharAE em JSON
+      (float32 em base64), vocabulário, limiar e estatísticas do score.
+- [x] Página estática em `web/` (`7f44642`; interface nova em `401be62`), sem
+      dependência: CharAE v2 e v3 lado a lado, mapa de erro por caractere e aba
+      de análise de log dnsmasq, BIND9 ou Unbound, sem o log sair do navegador.
+      Paridade Python × JavaScript em `tests/test_web_parity.py`.
+- [x] Publicação no GitHub Pages pela branch `gh-pages` com
+      `scripts/demo/publish-pages.sh` (`git subtree split` de `web/`, sempre
+      fast-forward), em vez de workflow: o token do `gh` não tem o escopo
+      `workflow`. No ar em <https://pessoa736.github.io/SixEyesDNS/> desde
+      09/12; a `gh-pages` é idêntica ao `web/` da `master` depois do merge da PR
+      #3.
 
 ### Fase 5 — Relatório e apresentação
 
@@ -716,6 +904,30 @@ na `master`. Faltam o texto e os slides do v3 e o plano B (blocos 5 e 6).
       autor tirou o front matter do README (`024b850`), subiu o PDF da
       apresentação (`e323dc9`) e ajustou os scripts da demo para o Codespaces
       (`41f6f83`).
+- [x] Mover o PDF da descrição do trabalho para `doc/info/` (`6d77920`).
+- [x] Figuras do v3 com estilo único (`source/report_figures.py`; `6922a59`,
+      `c49cb0a`): Okabe-Ito, fonte de pelo menos 11 pt, título com a conclusão,
+      IC de Wilson; antes e depois, ROC em escala log e PR, distribuições, curva
+      de operação, recall por família, alertas por 10 mil, famosos, erro por
+      caractere, treino e seeds. Pipeline com o dataset-v3 (`d1d5023`,
+      `c853a1c`).
+- [x] `source/figure_index.py` com a lista única das figuras, percorrida pela
+      galeria do README e pelo apêndice dos slides; `tests/test_figure_index.py`
+      falha se um PNG ficar de fora (`d5ba94a`).
+- [x] README reescrito com o v3 (`d5f5ecb`) e blocos gerados por
+      `source/readme_blocks.py` com `--check` (`f80b41e`, `cad8c0c`);
+      `doc/demonstracao.md` sobre a página estática (`f8a83ec`); capturas da
+      demo (`ee491d2`, `b15b8b9`).
+- [x] `source/slides.py` (`d5ba94a`, `fa9abc7`, `faa1f0b`): 8 slides com os
+      números lidos de `results/`, frase de comparação calculada e apêndice com
+      todas as figuras.
+- [x] `doc/roteiro-apresentacao.md` reescrito (`333c2fc`, `e355159`): 8 slides
+      em 9 min 30 s, demo terminando no monitor, plano B e perguntas prováveis.
+- [x] PR #3 `v3-nomes-reais` → `master` aberta e mergeada pelo autor em
+      09/12/2026 (`89fab27`).
+- [x] Site pessoal: entrada do SixEyesDNS em `src/data/projects.json` num `git
+      worktree` a partir de `origin/main` (`8ea331a` no repositório do site) e
+      PR #6 aberta; o merge fica no bloco 7.
 
 ### Fase 6 — Robustez (nova)
 
@@ -726,3 +938,8 @@ variância (múltiplas seeds/splits) e CI, nos blocos 1 e 8 das pendências.
       três modelos (24/11/2026) — ver o histórico das Fases 2 e 3 para os
       números. Isso também fecha o teto de ROC-AUC 1 que impedia comparar
       CharAE e híbrido (ver [Hipótese do híbrido](#hipótese-do-híbrido)).
+- [x] Análise crítica do v3 com a seed 42 (09/12/2026): população do FPR,
+      formatos de infraestrutura, artefatos do laboratório, comparação com a
+      entropia a FPR fixo nos nomes reais e o erro de estilo global das figuras.
+      Resultado na seção [Análise crítica do
+      v3](#análise-crítica-do-v3-09122026); os itens estão nos blocos 0 a 8.
