@@ -74,6 +74,7 @@
     <div>
       <p class="rotulo">Como o domínio entra no modelo</p>
       <p class="dom" style="font-size:19px;word-break:normal">Canary.Mail.Cobalto.test. <span class="seta">→</span> canary.mail.cobalto</p>
+      <p class="nota" style="margin:-8px 0 10px;padding:0">O <code>.test</code> só existe para o laboratório não tocar domínios reais; é removido antes do modelo para não virar atalho.</p>
       <div class="tokens" id="tokens"></div>
       <p class="nota">64 posições · vocabulário de 41 símbolos (a–z, 0–9, - _ . , PAD, UNK) · mais 42 atributos lexicais (comprimento, entropia, frequências)</p>
     </div>
@@ -249,7 +250,7 @@
   <div class="cols">
     <ul class="pts pequeno">
       <li>dnsmasq, BIND9, Unbound, Kea DHCP e um gerador de tráfego</li>
-      <li>Zona fictícia <code>.test</code>, sem acesso à internet</li>
+      <li>Domínios terminam em <code>.test</code>, TLD reservado (RFC 2606/6761) que nunca existe na internet: os clientes scriptados não consultam um domínio real por engano</li>
       <li>7 famílias: base32, hex, base64, mixed, low_entropy, dictionary, short</li>
       <li>Normais difíceis: hashes de CDN, ids hexadecimais</li>
       <li>v3: +30.000 nomes reais do Tranco, divididos por marca</li>
