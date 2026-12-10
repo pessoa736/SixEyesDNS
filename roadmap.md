@@ -322,16 +322,10 @@ Nada em aberto: o README final está na PR #4; a `master` muda com o merge.
 
 ### 6. Apresentação (≤ 10 minutos)
 
-- [ ] Gerar `doc/apresentacao.pdf` com os números finais (`python -m
-      source.slides`), revisar página a página e versionar. Antes, levar para o
-      `compare()` dos slides a regra do README: diferença de FPR menor que o
-      desvio entre seeds é a mesma faixa, não uma troca. Hoje o slide diria que
-      o HybridAE erra menos em nomes reais, com 1,2% contra 1,3%. Os slides
-      também precisam contar o resultado do híbrido no v3.
-- [ ] **Antes da entrega.** Slide 8, de limites: a população do FPR e um exemplo
-      de formato de infraestrutura sinalizado. No roteiro: a resposta para
+- [ ] **Antes da entrega.** Roteiro (`doc/roteiro.md`): a resposta para
       `www.ect.ufrn.br` (decisão 9) e as perguntas "funciona numa rede de
-      verdade?" e "por que o laboratório tem FPR 0?".
+      verdade?" e "por que o laboratório tem FPR 0?". O slide 8 já traz a
+      população do FPR e a contagem de formatos de infraestrutura sinalizados.
 
 ### 7. Entrega
 
@@ -856,6 +850,11 @@ determinístico e reproduzível.
       0,6%): o `web/models/v3.json` publicado fica.
 
 ### Fase 5 — Relatório e apresentação
+
+- [x] `doc/apresentacao.pdf` regenerada com os números finais do v3 (39
+      páginas); o `compare()` dos slides trata diferença de FPR dentro do
+      desvio entre seeds como mesma faixa; slide 8 com a contagem de formatos
+      de infraestrutura sinalizados, vinda do `infra_check.csv`.
 
 Status: **texto concluído** no README (introdução, técnicas, resultados,
 análise crítica e conclusões) e roteiro cronometrado com lista de figuras em
