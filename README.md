@@ -5,7 +5,7 @@
 - **Autor:** Davi dos Santos Passos, 20250016964
 - **Código:** módulos Python em [`source/`](source), rodados com `python -m source.<módulo>`; veja a [seção 4](#4-como-reproduzir)
 - **Demonstração interativa:** [página no GitHub Pages](https://pessoa736.github.io/SixEyesDNS/) · interface Gradio local; veja a [seção 5](#5-demonstração-interativa)
-- **Apresentação, 8 slides em cerca de 9 min 30 s:** [PDF](doc/apresentacao.pdf) · [roteiro](doc/roteiro-apresentacao.md) · [versão interativa](https://pessoa736.github.io/SixEyesDNS/apresentacao/)
+- **Apresentação, 8 slides em cerca de 9 min 30 s, mais créditos:** [PDF](doc/apresentacao.pdf) · [roteiro](doc/roteiro-apresentacao.md) · [versão interativa](https://pessoa736.github.io/SixEyesDNS/apresentacao/)
 
 <!-- gerado:destaque -->
 > Treinado só com o laboratório sintético, o CharAE sinalizava **99,9%** dos nomes reais nunca vistos. Retreinado com nomes reais, sinaliza **1,3%**, aceita **20 de 20** domínios famosos e encontra **96,8%** dos túneis do laboratório e **99,2%** dos túneis sob domínios reais, no teste do dataset-v3 com a seed 42.

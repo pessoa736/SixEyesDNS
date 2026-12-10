@@ -27,6 +27,15 @@ INK, MUTED, ACCENT, BAD, GOOD = "#1d1d1f", "#5f6368", "#4b3fb0", "#c0392b", "#1e
 FOOTER = "SixEyesDNS · Aprendizado Profundo 2026.2 · Davi dos Santos Passos"
 DEMO_URL = "pessoa736.github.io/SixEyesDNS"
 REPO_URL = "github.com/pessoa736/SixEyesDNS"
+# Quem fez o quê, para o slide de créditos (mesmo conteúdo da seção "Uso de IA" do README).
+AI_USE = (
+    ("Uso de IA · início do projeto",
+     "GLM 5.3 Flash e Kimi K3.1 Pro, via NVIDIA NIM · Kimi K3, ChatGPT Terra 6 e ChatGPT Sol 6, via GitHub Copilot",
+     "código inicial · estrutura de pastas · laboratório Docker · scripts do dataset · treino dos modelos"),
+    ("Uso de IA · resto do projeto",
+     "Claude Opus 5.5 xhigh, da Anthropic",
+     "melhorias no que já existia · página estática · PDF e apresentação interativa"),
+)
 LABELS = {"lexical": "CharAE", "hybrid": "HybridAE", "semantic": "DenseAE",
           "entropy": "Entropia", "isolation_forest": "Isolation Forest"}
 
@@ -260,6 +269,36 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
         ], width=70, size=16, gap=0.012)
         finish(pdf, figure)
 
+        # 9. créditos e referências
+        figure = slide(pdf, count, "Fechamento", "Créditos e referências")
+        figure.text(0.05, 0.775, "Autor: Davi dos Santos Passos · Aprendizado Profundo 2026.2, UFRN · "
+                    + REPO_URL, fontsize=14, color=INK)
+        refs = [
+            "Vincent et al., Denoising Autoencoders, ICML 2008",
+            "Liu, Ting e Zhou, Isolation Forest, ICDM 2008",
+            "Le Pochat et al., Tranco, NDSS 2019 · lista JZW4Y",
+            "Laine et al., NeurIPS 2019 · Krull et al., Noise2Void, CVPR 2019",
+            "Kingma e Ba, Adam, ICLR 2015",
+            "Wilson, JASA 1927 · McNemar, Psychometrika 1947",
+            "PyTorch, scikit-learn, NumPy, Matplotlib, Gradio",
+            "Dnsmasq, BIND9, Unbound e Kea no laboratório",
+        ]
+        for index, ref in enumerate(refs):
+            column, row = divmod(index, 4)
+            figure.text(0.05 + column * 0.46, 0.70 - row * 0.055, "• " + ref, fontsize=13, color=INK, va="top")
+        for index, (label, models, role) in enumerate(AI_USE):
+            left = 0.05 + index * 0.46
+            box = figure.add_axes((left, 0.10, 0.43, 0.3))
+            box.set_xticks([]); box.set_yticks([])
+            box.set_facecolor("#f3f1fc")
+            for spine in box.spines.values():
+                spine.set_visible(False)
+            box.text(0.04, 0.86, label.upper(), fontsize=11, color=MUTED, fontweight="bold", va="top")
+            box.text(0.04, 0.70, textwrap.fill(models, 58), fontsize=12.5, color=INK, fontweight="bold",
+                     va="top", linespacing=1.3)
+            box.text(0.04, 0.26, textwrap.fill(role, 66), fontsize=11.5, color=MUTED, va="top", linespacing=1.3)
+        finish(pdf, figure)
+
         # apêndice
         figure = plt.figure(figsize=(WIDTH, HEIGHT))
         count[0] += 1
@@ -344,7 +383,7 @@ def main() -> None:
     parser.add_argument("--summary", type=Path, default=Path("data/processed/v3/summary.json"))
     args = parser.parse_args()
     pages = build(args.output, args.evaluation, args.summary, Path("."))
-    print(f"{args.output}: {pages} páginas (8 de apresentação + apêndice)")
+    print(f"{args.output}: {pages} páginas (8 de apresentação, créditos e apêndice)")
 
 
 if __name__ == "__main__":

@@ -79,7 +79,7 @@ ao longo do tempo. "Obrigado, fico à disposição para perguntas."
 
 ## Antes de começar
 
-- Na véspera, rodar `python -m source.slides` e conferir que o PDF tem 8 slides
+- Na véspera, rodar `python -m source.slides` e conferir que o PDF tem 8 slides e o de créditos
   antes do apêndice.
 - Abrir a demo no navegador, esperar o limiar P99 aparecer nos dois modelos e
   deixar a aba pronta; com a página carregada, ela funciona sem internet.
