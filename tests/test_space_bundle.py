@@ -10,8 +10,9 @@ import pytest
 from source.space_bundle import (
     CPU_INDEX,
     MARKER,
+    PYTHON_VERSION,
     build_bundle,
-    read_front_matter,
+    space_front_matter,
     space_requirements,
 )
 
@@ -110,14 +111,16 @@ def test_space_card_sdk_version_matches_the_gradio_pin(
     assert f"sdk_version: {pin.group(1)}" in card
 
 
-def test_front_matter_must_open_and_close(tmp_path: Path) -> None:
-    broken = tmp_path / "README.md"
-    broken.write_text("# sem front matter\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="não começa"):
-        read_front_matter(broken)
-    broken.write_text("---\ntitle: x\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="não fecha"):
-        read_front_matter(broken)
+def test_front_matter_needs_the_gradio_pin(tmp_path: Path) -> None:
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text("torch==2.15.0\ngradio>=6\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="não fixa a versão do gradio"):
+        space_front_matter(requirements)
+    requirements.write_text("torch==2.15.0\ngradio==6.32.0\n", encoding="utf-8")
+    card = space_front_matter(requirements)
+    assert card.startswith("---\n") and card.endswith("---\n")
+    assert "sdk_version: 6.32.0" in card
+    assert f"python_version: {PYTHON_VERSION}" in card
 
 
 def test_bundle_refuses_to_wipe_a_foreign_directory(tmp_path: Path) -> None:

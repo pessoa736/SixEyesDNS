@@ -1,0 +1,4 @@
+[
+  {"name": "v2", "file": "v2.json", "label": "v2 · só laboratório", "description": "CharAE treinado só com nomes fictícios do laboratório (dataset-v2)."},
+  {"name": "v3", "file": "v3.json", "label": "v3 · com nomes reais", "description": "Mesma arquitetura, treinada também com nomes reais do ranking Tranco (dataset-v3)."}
+]

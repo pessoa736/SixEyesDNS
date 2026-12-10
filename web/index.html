@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SixEyesDNS: demonstração</title>
+  <meta name="description" content="Detecção de tunelamento DNS com autoencoders, rodando no navegador.">
+  <link rel="preload" href="fonts/ibm-plex-mono-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <p class="wordmark">SixEyes<span>DNS</span></p>
+      <p class="lead">Um autoencoder aprende como são os nomes de domínio normais e mede o quanto
+        um nome novo foge disso. Tudo roda neste navegador: nada do que você digita, envia ou
+        acompanha sai da página.</p>
+    </div>
+    <nav role="tablist" aria-label="Seções da demonstração">
+      <button role="tab" id="tab-dominio" aria-controls="dominio" aria-selected="true" data-tab="dominio">Testar domínio</button>
+      <button role="tab" id="tab-monitor" aria-controls="monitor" aria-selected="false" tabindex="-1" data-tab="monitor">Monitor ao vivo</button>
+      <button role="tab" id="tab-log" aria-controls="log" aria-selected="false" tabindex="-1" data-tab="log">Analisar arquivo</button>
+      <button role="tab" id="tab-sobre" aria-controls="sobre" aria-selected="false" tabindex="-1" data-tab="sobre">Como funciona</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ======================================================= domínio -->
+    <section id="dominio" role="tabpanel" aria-labelledby="tab-dominio">
+      <form id="form-dominio" autocomplete="off" class="ask">
+        <label for="entrada">Digite um domínio</label>
+        <div class="row">
+          <input id="entrada" name="entrada" placeholder="google.com" spellcheck="false" autocapitalize="off">
+          <button type="submit">Analisar</button>
+        </div>
+      </form>
+      <div class="examples" id="exemplos" aria-label="Exemplos"></div>
+      <p id="veredito" class="verdict" aria-live="polite"></p>
+      <div id="resultado" class="compare"></div>
+      <p class="note" id="status-modelos">Carregando os modelos…</p>
+    </section>
+
+    <!-- ======================================================= monitor -->
+    <section id="monitor" role="tabpanel" aria-labelledby="tab-monitor" hidden>
+      <div class="console-bar">
+        <label class="field">Cenário
+          <select id="cenario"></select>
+        </label>
+        <div class="field" role="group" aria-label="Velocidade da simulação">
+          <span>Velocidade</span>
+          <div class="segmented" id="velocidade">
+            <button type="button" data-speed="1" aria-pressed="false">1×</button>
+            <button type="button" data-speed="5" aria-pressed="true">5×</button>
+            <button type="button" data-speed="10" aria-pressed="false">10×</button>
+          </div>
+        </div>
+        <label class="field">Modelo
+          <select id="modelo-monitor"></select>
+        </label>
+        <div class="actions">
+          <button type="button" id="iniciar" disabled>Iniciar</button>
+          <button type="button" id="recomecar" class="quiet">Recomeçar</button>
+        </div>
+      </div>
+      <p class="note" id="cenario-descricao"></p>
+
+      <dl class="stats" aria-live="off">
+        <div><dt>Consultas</dt><dd id="st-consultas">0</dd></div>
+        <div><dt>Nomes suspeitos</dt><dd id="st-suspeitas">0</dd></div>
+        <div><dt>Alertas abertos</dt><dd id="st-alertas">0</dd></div>
+        <div><dt id="st-relogio-rotulo">Relógio simulado</dt><dd id="st-relogio">--:--:--</dd></div>
+      </dl>
+
+      <div class="console">
+        <div class="printout">
+          <div class="printout-head">
+            <span id="fonte-rotulo">dnsmasq em 10.0.0.53, resolvedor simulado</span>
+          </div>
+          <ol id="feed" class="feed" aria-label="Consultas recebidas"></ol>
+          <p id="feed-vazio" class="empty">Clique em Iniciar para ligar o resolvedor simulado,
+            ou acompanhe o arquivo de log de um resolvedor de verdade.</p>
+        </div>
+        <aside class="desk" aria-labelledby="desk-titulo">
+          <h2 id="desk-titulo">Fila do suporte</h2>
+          <div id="tickets"></div>
+          <p id="tickets-vazio" class="empty">Nenhum alerta. Quando uma zona juntar suspeitas
+            suficientes, o aviso aparece aqui e na tela.</p>
+        </aside>
+      </div>
+
+      <details class="settings">
+        <summary>Regra do alerta, avisos e resolvedor real</summary>
+        <div class="settings-grid">
+          <div>
+            <h3>Regra do alerta</h3>
+            <p class="rule">Abrir um alerta quando
+              <input type="number" id="regra-min" min="2" max="50" value="5" aria-label="Subdomínios suspeitos">
+              subdomínios suspeitos diferentes da mesma zona aparecerem em
+              <input type="number" id="regra-janela" min="10" max="600" value="60" aria-label="Janela em segundos">
+              segundos.</p>
+            <p class="note">O modelo julga cada nome; a regra junta os julgamentos por zona. A regra
+              é desta demonstração e não foi avaliada no relatório.</p>
+          </div>
+          <div>
+            <h3>Como avisar</h3>
+            <label class="check"><input type="checkbox" id="som"> Tocar um som a cada alerta novo</label>
+            <button type="button" id="notificar" class="quiet">Avisar também pelo sistema operacional</button>
+            <p class="note" id="notificar-estado"></p>
+          </div>
+          <div>
+            <h3>Acompanhar um resolvedor real</h3>
+            <p class="note">Escolha o arquivo em que o resolvedor grava as consultas, por exemplo
+              <code>dnsmasq --log-queries --log-facility=/tmp/dnsmasq.log</code>. A página relê o
+              arquivo a cada segundo, como um <code>tail -f</code>. Funciona no Chrome e no Edge.</p>
+            <label class="check"><input type="checkbox" id="desde-inicio"> Ler também as linhas que já estão no arquivo</label>
+            <button type="button" id="seguir-arquivo" class="quiet">Acompanhar arquivo de log</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ======================================================= arquivo -->
+    <section id="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+      <p class="intro">Envie um log de <strong>dnsmasq</strong>, <strong>BIND9</strong> ou
+        <strong>Unbound</strong>; formatos misturados valem. As consultas são deduplicadas por
+        domínio, pontuadas e agrupadas por zona: um túnel costuma gerar muitos subdomínios únicos
+        sob a mesma zona.</p>
+      <div class="row">
+        <input type="file" id="arquivo" accept=".log,.txt,text/plain">
+        <button type="button" id="exemplo-log" class="quiet">Usar o log de exemplo</button>
+        <label class="field inline">Modelo
+          <select id="modelo-log"></select>
+        </label>
+      </div>
+      <p class="note">O arquivo é lido localmente. Ainda assim, log real de DNS revela navegação:
+        prefira logs do laboratório ou anonimizados.</p>
+      <div id="resumo-log"></div>
+      <div class="tables">
+        <div>
+          <h3>Domínios, do mais suspeito ao menos</h3>
+          <table id="tabela-dominios"><thead><tr><th>Domínio</th><th>Consultas</th>
+            <th>Score</th><th>Veredito</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div>
+          <h3>Zonas</h3>
+          <table id="tabela-zonas"><thead><tr><th>Zona</th><th>Subdomínios</th>
+            <th>Suspeitos</th><th>Maior score</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div id="detalhe-log"></div>
+    </section>
+
+    <!-- ======================================================= sobre -->
+    <section id="sobre" role="tabpanel" aria-labelledby="tab-sobre" hidden>
+      <div class="prose">
+        <h2>O que a página faz</h2>
+        <p>Cada domínio vira uma sequência de até 64 caracteres. O <strong>CharAE</strong> comprime
+          essa sequência num vetor de 16 números e tenta reconstruí-la. O erro de reconstrução,
+          medido como entropia cruzada por caractere e padronizado pelos domínios normais da
+          validação, é o <em>score</em>. Acima do limiar P99, o domínio é sinalizado.</p>
+        <h2>Por que dois modelos</h2>
+        <p>Os dois têm a mesma arquitetura. O <strong>v2</strong> foi treinado só com nomes do
+          laboratório, que são fictícios; por isso estranha qualquer nome real. O
+          <strong>v3</strong> também viu nomes reais do ranking Tranco, divididos por marca, e foi
+          testado em marcas que nunca viu.</p>
+        <h2>Ligado a um DNS de verdade</h2>
+        <ol class="flow">
+          <li>O resolvedor grava cada consulta num arquivo de log.</li>
+          <li>Um leitor acompanha o arquivo e extrai nome, cliente e tipo.</li>
+          <li>O modelo dá um score a cada nome.</li>
+          <li>Uma regra junta as suspeitas por zona, porque um túnel faz muitas consultas
+            diferentes sob o mesmo pai.</li>
+          <li>O alerta chega ao suporte: aviso na tela, notificação do sistema e um relatório para
+            baixar.</li>
+        </ol>
+        <p>Na aba Monitor ao vivo, o leitor é o próprio navegador: ele lê um resolvedor simulado ou
+          o arquivo de um resolvedor real da sua máquina. Numa rede de verdade, o mesmo papel caberia
+          a um serviço pequeno ao lado do resolvedor, que mandaria o aviso para o canal da equipe de
+          suporte.</p>
+        <h2>Limites</h2>
+        <ul>
+          <li>O modelo vê só o nome: não vê resposta, volume, horário nem cliente.</li>
+          <li>Túneis que levam poucos dados por consulta podem passar despercebidos; o cenário
+            do túnel lento mostra isso.</li>
+          <li>Hashes legítimos de CDN podem parecer suspeitos.</li>
+          <li>É um sinal para priorizar análise humana, não um bloqueador.</li>
+        </ul>
+        <p><a href="https://github.com/pessoa736/SixEyesDNS">Código, dados e avaliação no GitHub</a>.
+          Trabalho da disciplina Aprendizado Profundo, UFRN, 2026.2.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+  <footer>SixEyesDNS, de Davi dos Santos Passos. Inferência em JavaScript, sem servidor.</footer>
+  <script src="sixeyes.js"></script>
+  <script src="monitor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

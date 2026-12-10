@@ -1,0 +1,90 @@
+{
+  "dataset": "v3",
+  "base": "data/processed/splits",
+  "tranco": {
+    "list_id": "JZW4Y",
+    "file": "tranco_top100k.csv",
+    "sha256": "c18fa257ae75ba71e2be2d5285a70cbd48c05cad5025bd22102190099f3c69d1",
+    "max_rank": 30000,
+    "max_length": 60,
+    "valid_domains": 29998
+  },
+  "rules": {
+    "split": "sha256(marca) % 10: 0-5 treino, 6-7 validação, 8-9 teste",
+    "cap": "normal_meme, normal_jjk <= 5% dos normais de cada split, cada um",
+    "graft": "suspeitas da validação e do teste copiadas com a zona trocada por um domínio real do mesmo split",
+    "seed": 42
+  },
+  "splits": {
+    "train": {
+      "rows": 29394,
+      "unique_domains": 23472,
+      "real_domains": 17945,
+      "grafted": 0,
+      "removed_by_cap": {
+        "normal_meme": 271,
+        "normal_jjk": 181
+      },
+      "rows_by_label_profile": {
+        "normal/normal": 4079,
+        "normal/normal_hard": 3968,
+        "normal/normal_jjk": 1469,
+        "normal/normal_meme": 1469,
+        "normal/normal_reverse": 464,
+        "normal/normal_tranco": 17945
+      }
+    },
+    "validation": {
+      "rows": 11409,
+      "unique_domains": 10084,
+      "real_domains": 5947,
+      "grafted": 1436,
+      "removed_by_cap": {},
+      "rows_by_label_profile": {
+        "normal/normal": 819,
+        "normal/normal_hard": 852,
+        "normal/normal_jjk": 351,
+        "normal/normal_meme": 370,
+        "normal/normal_reverse": 126,
+        "normal/normal_tranco": 5947,
+        "suspeita/base32": 208,
+        "suspeita/base64": 231,
+        "suspeita/dictionary": 229,
+        "suspeita/enxerto": 1436,
+        "suspeita/hex": 213,
+        "suspeita/low_entropy": 198,
+        "suspeita/mixed": 224,
+        "suspeita/short": 205
+      }
+    },
+    "test": {
+      "rows": 11598,
+      "unique_domains": 10237,
+      "real_domains": 6106,
+      "grafted": 1428,
+      "removed_by_cap": {
+        "normal_jjk": 9
+      },
+      "rows_by_label_profile": {
+        "normal/normal": 824,
+        "normal/normal_hard": 867,
+        "normal/normal_jjk": 437,
+        "normal/normal_meme": 343,
+        "normal/normal_reverse": 83,
+        "normal/normal_tranco": 6106,
+        "suspeita/base32": 211,
+        "suspeita/base64": 210,
+        "suspeita/dictionary": 233,
+        "suspeita/enxerto": 1428,
+        "suspeita/hex": 216,
+        "suspeita/low_entropy": 213,
+        "suspeita/mixed": 212,
+        "suspeita/short": 215
+      }
+    }
+  },
+  "tld_only_auc": {
+    "base_validation_to_test": 0.7313,
+    "v3_validation_to_test": 0.6957
+  }
+}

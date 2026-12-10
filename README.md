@@ -1,145 +1,233 @@
-
-
 # SixEyesDNS
 
 **Detecção de Anomalias em Consultas DNS com Autoencoders para Identificação de
 Tunelamento e Exfiltração de Dados**
 
 Davi dos Santos Passos · Aprendizado Profundo 2026.2, Unidade III · categoria
-*Autoencoders para Anomalias e Ruído* · [requisitos](doc/info/Descricao_do_Trabalho.md)
-· [roteiro](doc/roteiro-apresentacao.md) · [roadmap](roadmap.md)
+*Autoencoders para Anomalias e Ruído*
+
+**[Demonstração no navegador](https://pessoa736.github.io/SixEyesDNS/)** ·
+[apresentação](doc/apresentacao.pdf) · [roteiro](doc/roteiro-apresentacao.md) ·
+[requisitos](doc/info/Descricao_do_Trabalho.md) · [roadmap](roadmap.md)
+
+<!-- gerado:destaque -->
+<!-- /gerado:destaque -->
 
 ## 1. Introdução
 
-Tunelamento DNS esconde dados em nomes de domínio (subdomínios longos em base32,
-hex ou base64) e aproveita que o DNS quase sempre atravessa o firewall. Como há
-poucos ataques rotulados, o projeto aprende como é o tráfego **normal**: um
+Tunelamento DNS esconde dados em nomes de domínio, em subdomínios longos codificados
+em base32, hex ou base64, e aproveita que o DNS quase sempre atravessa o firewall.
+Como há poucos ataques rotulados, o projeto aprende como é o tráfego **normal**: um
 autoencoder treinado só com consultas normais usa o **erro de reconstrução** como
-score de anomalia. O modelo vê somente o **nome** da consulta (IP, cliente, rótulo
-e tipo DNS não são features) e o tráfego é sintético, local e `.test`. O score
-serve para **priorizar análise humana**, não para bloquear.
+score de anomalia. O modelo vê somente o **nome** consultado; IP, cliente, rótulo e
+tipo DNS não são features. O score serve para **priorizar análise humana**, não
+para bloquear.
+
+A primeira versão, treinada só com um laboratório sintético, marcava como suspeito
+quase todo domínio real, `google.com` incluído. Este trabalho mostra por que isso
+acontecia e como a correção veio dos dados, não da arquitetura.
 
 ## 2. Desenvolvimento e técnicas
 
-### 2.1 Laboratório e dados
+### 2.1 Dados
 
 ![Pipeline do projeto](doc/figures/pipeline.png)
 
-Um gerador consulta dnsmasq, BIND9 e Unbound em Docker; os logs são alinhados aos
-rótulos (`source/process_raw.py`) e divididos em treino, validação e teste **sem
-domínio repetido entre eles**. O dataset-v2 (24/11/2026) tem 20.000 registros e
-10.971 domínios únicos, com 15% de suspeitas (37,1% no teste) em sete famílias
-(`base32`, `hex`, `base64`, `mixed`, `low_entropy`, `dictionary`, `short`) **sem
-sufixo fixo**. O dataset anterior tinha todas as suspeitas em `.tunnel`, um atalho
-medido e removido ([roadmap](roadmap.md)). Mais em [doc/laboratorio.md](doc/laboratorio.md).
+**Laboratório, dataset-v2.** Um gerador consulta dnsmasq, BIND9 e Unbound em
+Docker; os logs são alinhados aos rótulos e divididos em treino, validação e teste
+sem domínio repetido entre eles. São 20.000 registros com 15% de túneis em sete
+famílias, `base32`, `hex`, `base64`, `mixed`, `low_entropy`, `dictionary` e
+`short`, sob zonas fictícias e sem sufixo fixo. Detalhes em
+[doc/laboratorio.md](doc/laboratorio.md).
+
+**Nomes reais, dataset-v3.** O vocabulário do laboratório é fechado. O dataset-v3
+acrescenta como normais os 30.000 primeiros nomes do ranking
+[Tranco](https://tranco-list.eu/), lista `JZW4Y` de 24/11/2026, com três cuidados:
+
+- **split por marca:** `google.com` e `google.com.br` caem no mesmo conjunto pelo
+  sha256 da etiqueta registrável, então o teste só tem marcas nunca vistas no treino;
+- **enxertos:** na validação e no teste, cada túnel do laboratório ganha uma cópia
+  sob um domínio real, para que o TLD não denuncie a classe;
+- **memes e JJK**, perfis normais do laboratório, limitados a 5% dos normais do
+  treino cada.
+
+Os nomes do Tranco ficam fora do Git por causa das licenças: o repositório guarda o
+script que baixa a lista e confere o sha256, `scripts/data/fetch-tranco.sh`, o que
+monta o dataset, [`source/real_names.py`](source/real_names.py), e as contagens em
+[`summary.json`](data/processed/v3/summary.json):
+
+<!-- gerado:dados-v3 -->
+<!-- /gerado:dados-v3 -->
 
 ### 2.2 Modelos e treino
 
 ![Arquiteturas comparadas](doc/figures/architectures.png)
 
-Entrada: 64 caracteres e 42 atributos lexicais; espaço latente de 16 dimensões.
-**DenseAE** reconstrói os atributos (score = MSE); **CharAE** reconstrói a
-sequência (entropia cruzada); **HybridAE** combina os dois, `z(CE) + λ·z(MSE)` com λ = 1.
-Baselines: entropia de Shannon e Isolation Forest. Treino com Adam, seed 42, só
-com normais, máscara e ruído na entrada e early stopping; o limiar é o **P99 dos
-normais da validação** e o teste nunca o escolhe ([doc/arquitetura.md](doc/arquitetura.md)).
+A entrada tem 64 caracteres e 42 atributos lexicais; o espaço latente, 16
+dimensões. O **DenseAE** reconstrói os atributos, com score MSE; o **CharAE**
+reconstrói a sequência de caracteres, com entropia cruzada; o **HybridAE** combina
+os dois, `z(CE) + λ·z(MSE)` com λ = 1. Os baselines sem rede neural são a entropia
+de Shannon e o Isolation Forest. O treino usa Adam, só normais, máscara e ruído na
+entrada, na linha do autoencoder com ruído de Vincent et al., e early stopping com
+paciência de 200 épocas; cada autoencoder do v3 foi treinado com as seeds 42, 43 e
+44. O limiar é o **P99 dos normais da validação** e o teste nunca o escolhe. Mais
+em [doc/arquitetura.md](doc/arquitetura.md).
 
-### 2.3 Nomes reais: o ranking Tranco
+### 2.3 Como medir
 
-O vocabulário do gerador é fechado (serviços e organizações fictícios). O gerador
-aceita um recorte local do [ranking Tranco](https://tranco-list.eu/)
-(`data/external/`, fora do Git): até 2.000 domínios entram em 15% das consultas
-normais como `<domínio>.test` (perfil `normal_tranco`). O Tranco mede
-**popularidade, não segurança**, e não diz quais domínios são acessados juntos. A
-lista de 24/11/2026 (ID `JZW4Y`) foi baixada, mas **o dataset-v2 foi gerado sem
-ela**. `python -m source.external_check` trata os 2.000 primeiros nomes como
-normais e mede a fração sinalizada (P99, por domínio único):
+O teste é avaliado **por domínio único**, para que nomes repetidos não pesem mais.
+Além de precisão, recall e ROC-AUC, o relatório mede:
 
-| Sistema | normais do teste | top-2000 Tranco | mesmos nomes, TLD do laboratório |
-|---|---:|---:|---:|
-| CharAE | 2,3% | 99,95% | 95,8% |
-| HybridAE | 1,2% | 99,9% | 88,1% |
-| DenseAE | 1,1% | 60,9% | 25,9% |
+- **FPR por subconjunto:** normais do laboratório, nomes reais nunca vistos e o
+  top-1000 do Tranco;
+- **intervalo de confiança de 95%:** Wilson para proporções, bootstrap para AUC;
+- **pAUC até FPR de 1%** e **recall a FPR fixa**, porque um detector útil opera
+  com poucos falsos positivos;
+- **alertas por 10 mil consultas** quando só 1% ou 0,1% do tráfego é túnel;
+- **média e desvio entre seeds** e o teste de McNemar pareado entre CharAE e
+  HybridAE.
 
-Trocar o TLD real ajuda pouco nos autoencoders de caracteres: o problema é
-sobretudo o vocabulário. Misturar o Tranco é o próximo passo, e as anomalias também precisam usar TLDs reais, senão o TLD separa
-as classes (o erro do `.tunnel`). Fonte e filtros: [data/external/README.md](data/external/README.md).
+Código em [`source/robustness.py`](source/robustness.py) e
+[`source/report_figures.py`](source/report_figures.py). As tabelas deste README são
+geradas dos CSV de [`results/evaluation-v3`](results/evaluation-v3) por
+[`source/readme_blocks.py`](source/readme_blocks.py), e um teste falha se divergirem.
 
 ### 2.4 Demonstração
 
-`./scripts/demo/gradio.sh` abre uma interface para classificar um domínio (com
-mapa de erro por caractere) e para **adaptar** o modelo a um log normal do próprio
-ambiente. Publicação no Space: [doc/demonstracao.md](doc/demonstracao.md).
+A [página da demonstração](https://pessoa736.github.io/SixEyesDNS/) roda o CharAE
+v2 e o v3 lado a lado **no navegador**: os pesos foram exportados para JavaScript
+puro por [`source/export_web.py`](source/export_web.py), e um teste confere que o
+score da página é igual ao do PyTorch. Ela testa um domínio, mostrando o erro por
+caractere, e analisa um log do dnsmasq, BIND9 ou Unbound sem enviá-lo a servidor
+algum. A aba **Monitor ao vivo** simula o uso pretendido: um resolvedor fictício
+gera consultas, o modelo julga cada nome e, quando uma zona junta subdomínios
+suspeitos suficientes numa janela de tempo, um aviso aparece para o suporte, com
+uma fila de alertas e um relatório para baixar. No Chrome e no Edge, a mesma aba
+acompanha o arquivo de log de um resolvedor real da máquina. A regra que junta as
+suspeitas por zona é da demonstração e não foi avaliada. A adaptação a um log normal
+do próprio ambiente continua na interface local, `./scripts/demo/gradio.sh`.
+
+![Demonstração estática](doc/figures/demo-web.png)
 
 ## 3. Resultados
 
-Teste por registro, limiar P99 ([`metrics.csv`](results/evaluation/metrics.csv)):
+### 3.1 O primeiro modelo recusava o mundo real
 
-| Sistema | Precisão | Recall | F1 | FPR | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Entropia | 0.9174 | 0.3384 | 0.4944 | 0.0179 | 0.7613 |
-| Isolation Forest | 0.8936 | 0.3225 | 0.4740 | 0.0226 | 0.8116 |
-| DenseAE | 0.9811 | 0.4477 | 0.6148 | 0.0051 | 0.9492 |
-| CharAE | 0.9817 | 0.9921 | 0.9868 | 0.0109 | 0.9997 |
-| HybridAE | 0.9906 | 0.9808 | 0.9857 | 0.0055 | 0.9993 |
+<!-- gerado:antes-depois -->
+<!-- /gerado:antes-depois -->
 
-Os autoencoders de caracteres superam os baselines e se separam: o **CharAE tem
-mais recall** (0,9921 contra 0,9808); o **HybridAE tem metade do FPR** (14 falsos
-positivos contra 28, todos hashes de CDN) e generaliza melhor (FPR teste/treino de
-0,76× contra 3,02×, [`overfitting.csv`](results/evaluation/overfitting.csv)).
-Nenhum é estritamente melhor. O teste tem 37,1% de suspeitas, muito acima do
-tráfego real: com 1% de suspeitas a precisão esperada do HybridAE cai para 0,64 e,
-com 0,1%, para 0,15. Demais tabelas: [`summary.md`](results/evaluation/summary.md).
+![Antes e depois](results/evaluation-v3/before-after.png)
+
+O CharAE do v2 tem um gargalo global: o nome inteiro vira um vetor de 16 números e
+volta. Treinado com cerca de 3.200 etiquetas fictícias, aprendeu moldes de nomes
+inteiros, e um nome nunca visto era mal reconstruído do começo ao fim. Era um
+detector de **novidade**, não de **aleatoriedade**. Duas correções foram
+comparadas numa prévia não versionada, com uma seed: trocar a arquitetura por um
+autoencoder mascarado, que prevê cada caractere só pelos vizinhos, ou trocar os
+dados. Só com o laboratório, a arquitetura nova continuou recusando mais de 90% dos
+nomes reais; a rede antiga com nomes reais no treino resolveu. O v3 mantém as
+arquiteturas e troca os dados.
+
+![Domínios famosos](results/evaluation-v3/famous-domains.png)
+
+![Erro por caractere](results/evaluation-v3/character-errors.png)
+
+### 3.2 Teste do v3
+
+Teste do dataset-v3 por domínio único, limiar P99, intervalo de 95% entre
+colchetes:
+
+<!-- gerado:tabela-v3 -->
+<!-- /gerado:tabela-v3 -->
+
+![ROC e PR do v3](results/evaluation-v3/roc-pr-v3.png)
+
+Os autoencoders de caracteres superam com folga os baselines: com o mesmo tipo de
+limiar, a entropia e o Isolation Forest deixam passar cerca de metade dos túneis ou
+mais.
+O DenseAE, que só vê 42 atributos, perde os túneis que têm estatísticas parecidas
+com as de um nome normal.
+<!-- completar quando a fila terminar: CharAE x HybridAE nas seeds e McNemar -->
+
+### 3.3 Operação
+
+![Distribuição dos scores](results/evaluation-v3/score-distributions-charae-v3.png)
+
+![Recall e FPR por limiar](results/evaluation-v3/operating-curve-charae-v3.png)
+
+O limiar P99 fica no joelho da curva: descer o limiar quase não ganha recall e
+multiplica os falsos positivos em nomes reais. Em tráfego real, túneis são raros, e
+a figura abaixo mostra quantos alertas chegariam a um analista a cada 10 mil
+consultas e quantos deles seriam falsos.
+
+![Alertas por 10 mil consultas](results/evaluation-v3/alerts-per-10k.png)
 
 ## 4. Análise crítica
 
-- **Nomes reais (medido):** o detector sinaliza 99,9% a 99,95% dos nomes populares
-  do Tranco (seção 2.3), o que indica que decorou o vocabulário do laboratório e,
-  sem adaptação ao ambiente, não serve para tráfego real. Não medi ainda se o
-  fine-tuning resolve.
-- **Dataset sintético, uma seed, um split:** sem intervalo de confiança; os splits
-  compartilham os moldes do gerador.
-- **Falsos positivos:** hashes legítimos de CDN parecem payloads
-  (`6222f8b896.cdn.nuvem`); com ataques raros, a maioria dos alertas seria falsa.
-- **Fine-tuning:** um log contaminado ensina o modelo a reconstruir o túnel.
-- **Escopo lexical:** não vê resposta, volume nem tempo e não prova exfiltração.
+- **Túneis curtos escapam.** Famílias que levam poucos caracteres por consulta,
+  como `short`, ficam abaixo das demais; o nome isolado não carrega informação
+  suficiente.
+  ![Recall por família](results/evaluation-v3/recall-by-family-charae-v3.png)
+- **Nomes reais ainda sinalizados.** Os falsos positivos em nomes do Tranco são
+  sobretudo punycode `xn--`, rótulos longos de palavras coladas e nomes com cara de
+  hash, que de fato se parecem com payloads.
+- **Atalho residual de TLD.** Um classificador que olha só o TLD ainda separa parte
+  das classes: AUC de 0,70 no teste do v3, contra 0,73 no dataset-v2, segundo o
+  [`summary.json`](data/processed/v3/summary.json).
+- **Dados sintéticos.** Os túneis vêm de um gerador; o Tranco mede popularidade,
+  não segurança, e pode conter domínios maliciosos.
+- **Adaptação.** Um log contaminado ensinaria o modelo a reconstruir o túnel.
+- **Escopo lexical.** O modelo não vê resposta, volume nem tempo, e não prova
+  exfiltração.
 
 ## 5. Conclusões
 
-1. CharAE e HybridAE superam os baselines e nenhum é estritamente melhor
-   ([hipótese do híbrido](roadmap.md#hipótese-do-híbrido)). Limiar e prevalência
-   pesam tanto quanto a arquitetura.
-2. Os dois controles (`.tunnel` e Tranco) indicam um detector de novidade: o que é
-   "normal" vem inteiro dos dados de treino.
-3. Uso responsável hoje: priorizar análise humana num ambiente conhecido, depois
-   de adaptar o modelo ([aplicações e limites](doc/aplicacoes.md)). Próximos
-   passos: Tranco com anomalias de TLD real, várias seeds e medir a adaptação.
+1. O que o autoencoder considera normal vem inteiro dos dados de treino: a mesma
+   rede que recusava `google.com` passa a aceitá-lo quando o treino contém nomes
+   reais.
+2. CharAE e HybridAE superam os baselines; limiar e prevalência pesam tanto quanto a
+   arquitetura. Ver a [hipótese do híbrido](roadmap.md#hipótese-do-híbrido).
+3. Uso responsável: priorizar análise humana, não bloquear. O próximo passo é
+   agregar as consultas por zona ao longo do tempo, que é onde os túneis curtos
+   aparecem. Mais em [aplicações e limites](doc/aplicacoes.md).
+
+## Todas as figuras
+
+<!-- gerado:galeria -->
+<!-- /gerado:galeria -->
 
 ## Como reproduzir
 
 ```bash
 conda env create -f environment.yml && conda activate sixeyesdns
-./scripts/model/train-hybrid.sh        # e train-lexical.sh, train-semantic.sh
-./scripts/evaluate/evaluate.sh
-python -m source.external_check        # exige data/external/tranco_top.csv
+./scripts/data/fetch-tranco.sh                 # baixa a lista JZW4Y e confere o sha256
+python -m source.real_names                    # monta data/processed/v3
+SPLITS_DIR=data/processed/v3/splits OUTPUT_DIR=results/v3/lexical-s42 \
+  ./scripts/model/train-lexical.sh --fresh --seed 42   # idem hybrid e semantic
+python -m source.robustness                    # results/evaluation-v3/*.csv
+python -m source.report_figures                # figuras do v3
+python -m source.slides                        # doc/apresentacao.pdf
+python -m source.readme_blocks                 # tabelas e galeria deste README
 python -m pytest -q
 ```
 
-Dados: [doc/laboratorio.md](doc/laboratorio.md). Figuras: `python -m source.doc_figures`.
+Laboratório e dataset-v2: [doc/laboratorio.md](doc/laboratorio.md). Demonstração:
+[doc/demonstracao.md](doc/demonstracao.md).
 
 ### Treino em GPU
 
-`--device auto` (padrão) usa GPU NVIDIA (CUDA) ou AMD (ROCm) quando o PyTorch a
-enxerga e cai para CPU; `DEVICE=cpu` dá execução determinística. O `torch` do PyPI
-é a build CUDA: em GPU AMD instale a ROCm
-(`pip install torch --index-url https://download.pytorch.org/whl/rocm7.2`).
-Treinos longos aquecem a GPU: acompanhe a temperatura.
+`--device auto`, o padrão, usa GPU NVIDIA com CUDA ou AMD com ROCm quando o PyTorch
+a enxerga e cai para CPU; `DEVICE=cpu` dá execução determinística. O `torch` do PyPI
+é a build CUDA: em GPU AMD instale a ROCm com
+`pip install torch --index-url https://download.pytorch.org/whl/rocm7.2`. Treinos
+longos aquecem a GPU: acompanhe a temperatura.
 
 ## Segurança e ética
 
-Tráfego apenas local, sintético e `.test`; nenhuma exfiltração real. Sem
-credenciais, dados pessoais nem datasets externos no Git (o Tranco fica fora). Logs
-DNS são sensíveis e o score não autoriza bloqueio automático.
+Tráfego do laboratório apenas local, sintético e `.test`; nenhuma exfiltração real.
+Sem credenciais, dados pessoais nem listas de terceiros no Git: o Tranco fica fora.
+Logs DNS são sensíveis, por isso a demonstração os lê só no navegador, e o score
+não autoriza bloqueio automático.
 
 ## Referências
 
@@ -147,6 +235,14 @@ DNS são sensíveis e o score não autoriza bloqueio automático.
   [*Tranco: A Research-Oriented Top Sites Ranking Hardened Against
   Manipulation*](https://tranco-list.eu/assets/tranco-ndss19.pdf), NDSS 2019;
   lista usada: ID `JZW4Y`, 24/11/2026.
+- P. Vincent, H. Larochelle, Y. Bengio e P.-A. Manzagol, *Extracting and Composing
+  Robust Features with Denoising Autoencoders*, ICML 2008.
+- S. Laine, T. Karras, J. Lehtinen e T. Aila, *High-Quality Self-Supervised Deep
+  Image Denoising*, NeurIPS 2019; e A. Krull, T.-O. Buchholz e F. Jug,
+  *Noise2Void: Learning Denoising from Single Noisy Images*, CVPR 2019, base da
+  prévia mascarada.
+- E. B. Wilson, *Probable Inference, the Law of Succession, and Statistical
+  Inference*, Journal of the American Statistical Association 22, 1927.
 - [PyTorch](https://pytorch.org/), [scikit-learn](https://scikit-learn.org/),
   [NumPy](https://numpy.org/), [Matplotlib](https://matplotlib.org/) e
   [Gradio](https://www.gradio.app/); laboratório com

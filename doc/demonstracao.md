@@ -1,8 +1,39 @@
-# Demonstração: Gradio, Space e replay
+# Demonstração: página estática, Gradio e replay
 
 A demonstração é um extra da entrega: a avaliação do trabalho é feita pelo texto
-e pelas métricas (veja o [README](../README.md)). A interface existe para mostrar
-o modelo funcionando, na sala ou no navegador.
+e pelas métricas, no [README](../README.md). A interface existe para mostrar o
+modelo funcionando, na sala ou no navegador.
+
+## Página estática no GitHub Pages
+
+<https://pessoa736.github.io/SixEyesDNS/> roda o CharAE v2 e o v3 no navegador,
+sem servidor: `python -m source.export_web` grava os pesos em `web/models/*.json`
+e `web/sixeyes.js` refaz a normalização, a tokenização e o forward em JavaScript
+puro. `tests/test_web_parity.py` roda o JavaScript no Node e exige o mesmo score
+do PyTorch, com diferença menor que 1e-4, e o mesmo parser de log do
+`source/process_raw.py`.
+
+- **Testar domínio:** v2 e v3 lado a lado, com o erro por caractere.
+- **Monitor ao vivo:** `web/monitor.js` simula um dnsmasq com três cenários
+  reproduzíveis, todos com semente fixa: exfiltração em base32, túnel lento com
+  nomes curtos e só tráfego normal. Cada linha passa pelo mesmo leitor de log e
+  pelo modelo; a regra abre um alerta quando N subdomínios suspeitos diferentes da
+  mesma zona aparecem numa janela de T segundos, 5 em 60 s por padrão. O alerta
+  aparece como aviso na tela, opcionalmente como notificação do sistema e som, e
+  entra na fila do suporte, onde pode ser assumido, resolvido ou marcado como falso
+  positivo e baixado como relatório. No Chrome e no Edge, **Acompanhar arquivo de
+  log** relê a cada segundo o arquivo de um resolvedor real, como um `tail -f`, por
+  exemplo `dnsmasq --log-queries --log-facility=/tmp/dnsmasq.log`.
+  `tests/test_web_monitor.py` confere que os cenários se repetem, que a regra conta
+  nomes distintos dentro da janela e que o v3 publicado só alerta no túnel. A regra
+  de agregação não foi avaliada com dados rotulados.
+- **Analisar arquivo:** um `.log` ou `.txt` do dnsmasq, BIND9 ou Unbound, lido no
+  navegador, agrupado por domínio e por zona e ordenado pelo score; há um log de
+  exemplo com uma rajada de payloads base32.
+
+Publicar: `./scripts/demo/publish-pages.sh` faz `git subtree split` de `web/` e
+empurra para a branch `gh-pages`, que é a origem do Pages. O script substitui um
+workflow do GitHub Actions porque o token usado não tem o escopo `workflow`.
 
 ## Gradio local
 
@@ -27,16 +58,19 @@ teste: isso exige dados independentes. O
 pronto para testar (`scripts/demo/normal-example.txt`, 600 domínios únicos do
 laboratório).
 
-A adaptação é o passo que torna o detector utilizável fora do laboratório: o
-modelo base sinaliza quase todos os nomes reais populares (veja a seção
-"Nomes reais" do README). Esse efeito ainda não foi medido depois de adaptar.
+O v2, treinado só com o laboratório, sinaliza quase todos os nomes reais
+populares; o v3 foi retreinado com eles, como mostra a seção 3.1 do README. Em
+outro ambiente, a adaptação ajusta o modelo a um log normal local; o efeito dela
+ainda não foi medido.
 
 ![Fluxo da demonstração e da adaptação](figures/demo.png)
 
 ## Publicar no Hugging Face Space
 
-O repositório contém `app.py`, os checkpoints e os metadados do Space no
-*front matter* do `README.md`. Para publicar, crie um Space Gradio, monte a pasta
+O repositório contém `app.py` e os checkpoints; o cartão do Space (título,
+`sdk_version` igual ao pin do gradio, Python 3.12) é gerado por
+`source/space_bundle.py`, porque o README do GitHub não tem *front matter*.
+Para publicar, crie um Space Gradio, monte a pasta
 com só o que o app usa (código, checkpoints e exemplos, sem dados nem figuras) e
 envie-a com a CLI do Hub:
 

@@ -96,8 +96,8 @@ def flow_row(
 
 def pipeline_figure() -> tuple[Figure, Axes]:
     figure, axis = canvas(
-        "SixEyesDNS — pipeline",
-        "Do laboratório sintético à avaliação e à demonstração",
+        "SixEyesDNS — pipeline (dataset-v3)",
+        "Do laboratório sintético e dos nomes reais à avaliação e à demonstração",
         (15, 7.5),
     )
     first = flow_row(
@@ -106,28 +106,34 @@ def pipeline_figure() -> tuple[Figure, Axes]:
             "Laboratório\nDocker · zona .test",
             "Logs e rótulos\ndnsmasq · BIND9 · Unbound",
             "process_raw\nalinhamento temporal",
-            "dataset.csv\n20.000 registros",
+            "dataset-v2\n20.000 registros",
+            "real_names\ndataset-v3 · enxertos",
         ],
-        0.61,
-        0.19,
-        ["green", "blue", "blue", "yellow"],
+        0.55,
+        0.17,
+        ["green", "blue", "blue", "yellow", "yellow"],
     )
+    tx, ty, tw, th = first[-1]
+    box(axis, tx, 0.77, tw, 0.11, "Tranco JZW4Y\n30.000 nomes reais", "red")
+    arrow(axis, (tx + tw / 2, 0.77), (tx + tw / 2, ty + th))
     second = flow_row(
         axis,
         [
-            "Splits\nsem interseção",
-            "Treino normal-only\nDense · Char · Hybrid",
-            "model.pt\nscaler + vocabulário + P99",
-            "Avaliação e demo\nmétricas · Gradio · CLI",
+            "Splits por marca\nsem domínio repetido",
+            "Treino normal-only\nDense · Char · Hybrid · 3 seeds",
+            "model.pt\nvocabulário + P99",
+            "Avaliação\nIC · seeds · nomes reais",
+            "Demo estática\nnavegador · GitHub Pages",
         ],
-        0.25,
-        0.19,
-        ["yellow", "purple", "purple", "green"],
+        0.2,
+        0.17,
+        ["yellow", "purple", "purple", "green", "green"],
     )
-    arrow(axis, (first[-1][0] + first[-1][2] / 2, 0.61), (second[-1][0] + second[-1][2] / 2, 0.44))
+    arrow(axis, (tx + tw / 2, ty), (second[0][0] + second[0][2] / 2, 0.37), rad=-0.08)
     axis.text(
-        0.5, 0.09,
-        "Treino usa somente normais · P99 e melhor F1 são escolhidos na validação, nunca no teste",
+        0.5, 0.08,
+        "Treino usa somente normais · o limiar P99 é escolhido na validação, nunca no teste · "
+        "nomes reais nunca vistos no teste",
         ha="center", fontsize=10.5, color="#475569",
     )
     return figure, axis
