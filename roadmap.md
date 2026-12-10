@@ -304,8 +304,8 @@ v3 citado só como próximo passo.
 ### 3. Gráficos refeitos
 
 - [ ] **Antes da entrega.** Figura do FPR nos nomes reais por forma do nome
-      (estratos do bloco 2) e figura do `infra_check` (score de cada formato
-      contra o limiar), registradas em `source/figure_index.py`.
+      (estratos do bloco 2), registrada em `source/figure_index.py`. A figura
+      do `infra_check` já saiu (`infra-check.png`).
 - [ ] `doc/figuras.md` gerado a partir de `source/figure_index.py`: cada figura
       com legenda e o CSV de onde vêm os números.
 - [ ] Figuras do plano que ficaram fora do `report_figures.py`: espaço latente,
