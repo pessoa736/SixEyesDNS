@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import math
 import re
 from pathlib import Path
@@ -34,6 +35,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 from .baselines import IsolationForestBaseline, entropy_scores
 from .features import extract_features
+from .infra_check import infra_rows
 from .scoring import (
     LoadedModel,
     anomaly_labels,
@@ -45,6 +47,9 @@ from .scoring import (
 
 Z95 = 1.959963984540054
 FIXED_FPRS = (0.001, 0.01)
+# Corte calibrado só nos nomes reais da validação: a comparação com os baselines
+# que vale fora do laboratório (o P99 de cada sistema mistura os normais do lab).
+REAL_FPRS = (0.001, 0.005, 0.01)
 PREVALENCES = (0.001, 0.01)
 BOOTSTRAP = 1000
 SEED = 42
@@ -90,11 +95,33 @@ def domain_table(rows: list[dict[str, str]], scores: np.ndarray) -> dict[str, np
         [row["query"] for row in rows], np.asarray(scores, dtype=float), anomaly_labels(rows)
     )
     profile_of = {row["query"]: row.get("profile") or row.get("family", "") for row in rows}
+    family_of = {row["query"]: row.get("family") or row.get("profile", "") for row in rows}
     return {
         "domains": np.asarray(domains),
         "scores": collapsed,
         "labels": labels,
         "profiles": np.asarray([profile_of[d] for d in domains]),
+        "families": np.asarray([family_of[d] for d in domains]),
+    }
+
+
+def real_name_strata(domains: np.ndarray) -> dict[str, np.ndarray]:
+    """Estratos dos nomes reais pela forma do nome (comprimento, dígitos, hífen, punycode)."""
+    names = [str(d) for d in domains]
+    length = np.asarray([len(d) for d in names])
+    puny = np.asarray(["xn--" in d for d in names])
+    # Hífen só fora do punycode, que sempre tem "--".
+    hyphens = np.asarray([0 if p else d.split(".")[0].count("-") for d, p in zip(names, puny)])
+    return {
+        "reais_ate_14_caracteres": length < 15,
+        "reais_15_a_19_caracteres": (length >= 15) & (length < 20),
+        "reais_20_a_29_caracteres": (length >= 20) & (length < 30),
+        "reais_30_ou_mais_caracteres": length >= 30,
+        "reais_3_ou_mais_digitos": np.asarray([sum(c.isdigit() for c in d) >= 3 for d in names]),
+        "reais_com_hifen": hyphens >= 1,
+        "reais_2_ou_mais_hifens": hyphens >= 2,
+        "reais_punycode": puny,
+        "reais_3_ou_mais_rotulos": np.asarray([d.count(".") >= 2 for d in names]),
     }
 
 
@@ -154,6 +181,42 @@ def system_rows(
         k, n = int(flagged[mask].sum()), int(mask.sum())
         metric = "fpr" if subset.startswith("normais") else "recall"
         add(metric, subset, k / n, *wilson(k, n), count=k, total=n)
+
+    # Recall por família, separado entre a zona do laboratório e o enxerto.
+    graft = test["profiles"] == "enxerto"
+    suspicious = test["labels"] == 1
+    for family in sorted(set(test["families"][suspicious])):
+        for prefix, place in (("familia", suspicious & ~graft), ("enxerto", suspicious & graft)):
+            mask = place & (test["families"] == family)
+            if mask.any():
+                k, n = int(flagged[mask].sum()), int(mask.sum())
+                add("recall", f"{prefix}_{family}", k / n, *wilson(k, n), count=k, total=n)
+
+    # FPR nos nomes reais por forma do nome.
+    real = (test["labels"] == 0) & (test["profiles"] == "normal_tranco")
+    if real.any():
+        for subset, stratum in real_name_strata(test["domains"]).items():
+            mask = real & stratum
+            if mask.any():
+                k, n = int(flagged[mask].sum()), int(mask.sum())
+                add("fpr", subset, k / n, *wilson(k, n), count=k, total=n)
+
+    # Recall com o corte calibrado para um FPR alvo nos nomes reais da validação.
+    real_validation = validation["scores"][
+        (validation["labels"] == 0) & (validation["profiles"] == "normal_tranco")]
+    if real_validation.size and real.any():
+        for target in REAL_FPRS:
+            cut = float(np.quantile(real_validation, 1 - target))
+            hits = test["scores"] > cut
+            k, n = int(hits[real].sum()), int(real.sum())
+            add(f"fpr_real_realizado_{target:g}", "normais_tranco", k / n, *wilson(k, n),
+                count=k, total=n)
+            for subset, mask in (("suspeitas_laboratorio", suspicious & ~graft),
+                                 ("suspeitas_enxertadas", suspicious & graft)):
+                if mask.any():
+                    k, n = int(hits[mask].sum()), int(mask.sum())
+                    add(f"recall_a_fpr_real_{target:g}", subset, k / n, *wilson(k, n),
+                        count=k, total=n)
 
     labels, scores = test["labels"], test["scores"]
     for metric, function in (("roc_auc", roc_auc_score), ("pr_auc", average_precision_score),
@@ -254,6 +317,27 @@ def famous_rows(name: str, seed: str, loaded: LoadedModel, threshold: float
             for d, s in zip(FAMOUS, scores)]
 
 
+def training_row(name: str, seed: str, directory: Path, loaded: LoadedModel
+                 ) -> dict[str, object]:
+    """Tamanho, épocas e parada de um checkpoint, para a tabela de treino do README."""
+    history_path = directory / "history.json"
+    history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.is_file() else []
+    losses = [float(h["validation_loss"]) for h in history]
+    best = int(history[int(np.argmin(losses))]["epoch"]) if losses else 0
+    epochs = int(history[-1]["epoch"]) if history else 0
+    patience = int(loaded.checkpoint.get("early_stop_patience", 0) or 0)
+    return {
+        "system": name, "seed": seed,
+        "architecture": loaded.checkpoint.get("architecture", ""),
+        "parameters": int(sum(p.numel() for p in loaded.model.parameters())),
+        "epochs": epochs, "best_epoch": best,
+        "early_stopping": bool(patience and epochs - best >= patience),
+        "best_validation_loss": float(loaded.checkpoint.get("best_validation_loss", math.nan)),
+        "threshold": float(loaded.checkpoint["threshold"]),
+        "size_kib": round((directory / "model.pt").stat().st_size / 1024, 1),
+    }
+
+
 def write_csv(path: Path, rows: list[dict[str, object]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as file:
@@ -270,6 +354,8 @@ def run(splits_dir: Path, models_dir: Path, baseline_dir: Path | None, output: P
     rng = np.random.default_rng(SEED)
     rows: list[dict[str, object]] = []
     famous: list[dict[str, object]] = []
+    training: list[dict[str, object]] = []
+    infra: list[dict[str, object]] = []
     decisions: dict[tuple[str, str], tuple[np.ndarray, np.ndarray]] = {}
 
     checkpoints = [(mode, seed, path) for mode, seed, path in discover(models_dir)]
@@ -299,13 +385,16 @@ def run(splits_dir: Path, models_dir: Path, baseline_dir: Path | None, output: P
         threshold = float(loaded.checkpoint["threshold"])
         rows += system_rows(mode, seed, validation, test, threshold, top, rng, bootstrap)
         famous += famous_rows(mode, seed, loaded, threshold)
+        infra += infra_rows(mode, seed, loaded, threshold)
+        training.append(training_row(mode, seed, path, loaded))
         if seed != "v2":
             predicted = test["scores"] > threshold
             decisions[(mode, seed)] = (predicted == (test["labels"] == 1), test["domains"])
         print(f"{mode}-{seed}: limiar {threshold:.4f}")
 
     result = {"robustness": rows, "seeds": seed_summary(rows),
-              "mcnemar": mcnemar_rows(decisions), "famous": famous}
+              "mcnemar": mcnemar_rows(decisions), "famous": famous,
+              "training": training, "infra_check": infra}
     for name, table in result.items():
         if table:
             write_csv(output / f"{name}.csv", table)
