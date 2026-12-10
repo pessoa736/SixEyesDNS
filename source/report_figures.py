@@ -365,6 +365,26 @@ def famous(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -
     return save(figure, output / "famous-domains.png")
 
 
+# ------------------------------------------------------------------ 6b. infraestrutura
+@styled
+def infra(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
+    """Score menos limiar de cada formato de infraestrutura (CharAE v3), do ``infra_check.csv``."""
+    items = sorted(((float(r["score"]) - float(r["threshold"]), r["domain"]) for r in rows
+                    if r["system"] == "lexical" and r["seed"] == seed))
+    figure, ax = plt.subplots(figsize=(10, 0.3 * len(items) + 1.6))
+    for i, (gap, _) in enumerate(items):
+        flagged = gap > 0
+        ax.barh(i, gap, color=OKABE_ITO["lexical"] if flagged else "#bbbbbb", height=0.7)
+    ax.axvline(0, color="black", ls="--", lw=1.5)
+    ax.set_yticks(range(len(items)), [d for _, d in items], fontfamily="monospace", fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlabel("score − limiar (à direita do zero = sinalizado)")
+    flagged = sum(1 for gap, _ in items if gap > 0)
+    ax.set_title(f"Formatos de infraestrutura: o CharAE sinaliza {flagged} de {len(items)}")
+    figure.tight_layout()
+    return save(figure, output / "infra-check.png")
+
+
 # ------------------------------------------------------------------ 7. caracteres
 @styled
 def character_errors(scored: dict[tuple[str, str], Scored], output: Path) -> Path:
@@ -423,6 +443,8 @@ def run(splits_dir: Path, models_dir: Path, baseline_dir: Path, evaluation: Path
         output: Path) -> list[Path]:
     rows = read_csv(evaluation / "robustness.csv")
     written = [before_after(rows, output), alerts(rows, output), famous(read_csv(evaluation / "famous.csv"), output)]
+    if (evaluation / "infra_check.csv").is_file():
+        written.append(infra(read_csv(evaluation / "infra_check.csv"), output))
     if any(r["seed"] not in {"v2", "base", DEFAULT_SEED} for r in rows):
         written.append(seeds(rows, output))
     validation_rows = read_rows(splits_dir / "validation.csv")

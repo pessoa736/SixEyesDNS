@@ -44,6 +44,8 @@ FIGURES: tuple[Figure, ...] = (
            "Antes × depois: FPR em nomes reais e recall, v2 × v3, com IC de 95%", "Nomes reais", wide=True),
     Figure("results/evaluation-v3/famous-domains.png", "Domínios famosos: score menos limiar, v2 × v3",
            "Nomes reais"),
+    Figure("results/evaluation-v3/infra-check.png",
+           "Formatos de infraestrutura: score menos limiar do CharAE", "Nomes reais"),
     Figure("results/evaluation-v3/character-errors.png", "Erro por caractere, v2 × v3", "Nomes reais"),
     Figure("results/evaluation-v3/roc-pr-v3.png", "ROC com FPR em escala log e precisão × recall",
            "Resultados", wide=True),
