@@ -1,0 +1,301 @@
+system,seed,category,kind,domain,length,score,threshold,verdict
+hybrid,42,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,4.887704137550177,5.913005273597435,normal
+hybrid,42,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,9.588006742197104,5.913005273597435,suspeita
+hybrid,42,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,3.5209358477221726,5.913005273597435,normal
+hybrid,42,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,10.05328117013179,5.913005273597435,suspeita
+hybrid,42,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,4.053058549381705,5.913005273597435,normal
+hybrid,42,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,6.891987046704778,5.913005273597435,suspeita
+hybrid,42,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,4.542988576701341,5.913005273597435,normal
+hybrid,42,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,14.068461817342326,5.913005273597435,suspeita
+hybrid,42,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,15.997837896080568,5.913005273597435,suspeita
+hybrid,42,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,13.135599324925609,5.913005273597435,suspeita
+hybrid,42,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,7.997062714193971,5.913005273597435,suspeita
+hybrid,42,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,9.606224224331909,5.913005273597435,suspeita
+hybrid,42,infraestrutura,push da Apple,17-courier.push.apple.com,25,4.328259716003251,5.913005273597435,normal
+hybrid,42,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,1.6636093041800146,5.913005273597435,normal
+hybrid,42,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,31.983597156092628,5.913005273597435,suspeita
+hybrid,42,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,21.531820338615535,5.913005273597435,suspeita
+hybrid,42,UFRN,portal,portal.ufrn.br,14,1.519037720516644,5.913005273597435,normal
+hybrid,42,UFRN,SIGAA,sigaa.ufrn.br,13,1.4874051737706544,5.913005273597435,normal
+hybrid,42,UFRN,eventos,sigeventos.ufrn.br,18,1.46399064179767,5.913005273597435,normal
+hybrid,42,UFRN,autenticação,autenticacao.ufrn.br,20,1.7573086385146865,5.913005273597435,normal
+hybrid,42,UFRN,site da ECT,www.ect.ufrn.br,15,4.908440391041919,5.913005273597435,normal
+hybrid,42,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,3.408278301214621,5.913005273597435,normal
+hybrid,42,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,1.0838198985057506,5.913005273597435,normal
+hybrid,42,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,1.8206991709467355,5.913005273597435,normal
+hybrid,42,serviço popular com subdomínio,YouTube,www.youtube.com,15,3.8404691726147213,5.913005273597435,normal
+hybrid,42,serviço popular com subdomínio,API do GitHub,api.github.com,14,0.8112039576481354,5.913005273597435,normal
+hybrid,42,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,1.9608944659463932,5.913005273597435,normal
+hybrid,42,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,1.0843655076281842,5.913005273597435,normal
+hybrid,42,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,3.5705461695046448,5.913005273597435,normal
+hybrid,42,serviço popular com subdomínio,Spotify,open.spotify.com,16,0.20286459364170428,5.913005273597435,normal
+hybrid,43,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,4.894852643232347,6.032883302004228,normal
+hybrid,43,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,10.186980187854724,6.032883302004228,suspeita
+hybrid,43,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,3.9239170473892186,6.032883302004228,normal
+hybrid,43,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,7.582880443696087,6.032883302004228,suspeita
+hybrid,43,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,4.912039601277203,6.032883302004228,normal
+hybrid,43,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,5.801988355749523,6.032883302004228,normal
+hybrid,43,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,5.280462262180619,6.032883302004228,normal
+hybrid,43,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,10.115749948385591,6.032883302004228,suspeita
+hybrid,43,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,11.331268350678645,6.032883302004228,suspeita
+hybrid,43,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,10.025699290883834,6.032883302004228,suspeita
+hybrid,43,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,6.008455007467551,6.032883302004228,normal
+hybrid,43,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,10.074148136730741,6.032883302004228,suspeita
+hybrid,43,infraestrutura,push da Apple,17-courier.push.apple.com,25,4.136465343323203,6.032883302004228,normal
+hybrid,43,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,1.2670162498031938,6.032883302004228,normal
+hybrid,43,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,35.28572551932907,6.032883302004228,suspeita
+hybrid,43,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,18.870875127221254,6.032883302004228,suspeita
+hybrid,43,UFRN,portal,portal.ufrn.br,14,1.7375212329146092,6.032883302004228,normal
+hybrid,43,UFRN,SIGAA,sigaa.ufrn.br,13,1.1932751196874043,6.032883302004228,normal
+hybrid,43,UFRN,eventos,sigeventos.ufrn.br,18,1.3776394093910176,6.032883302004228,normal
+hybrid,43,UFRN,autenticação,autenticacao.ufrn.br,20,1.714273246441373,6.032883302004228,normal
+hybrid,43,UFRN,site da ECT,www.ect.ufrn.br,15,4.068985108428351,6.032883302004228,normal
+hybrid,43,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,2.657810472113203,6.032883302004228,normal
+hybrid,43,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,0.7949317288454956,6.032883302004228,normal
+hybrid,43,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,1.6584848523406641,6.032883302004228,normal
+hybrid,43,serviço popular com subdomínio,YouTube,www.youtube.com,15,2.2403566853099353,6.032883302004228,normal
+hybrid,43,serviço popular com subdomínio,API do GitHub,api.github.com,14,0.30832614665626307,6.032883302004228,normal
+hybrid,43,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,1.859312712417044,6.032883302004228,normal
+hybrid,43,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,0.859464647980134,6.032883302004228,normal
+hybrid,43,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,1.6697000599814769,6.032883302004228,normal
+hybrid,43,serviço popular com subdomínio,Spotify,open.spotify.com,16,0.3726473360716346,6.032883302004228,normal
+hybrid,44,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,2.813340149624667,5.346705930304874,normal
+hybrid,44,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,10.286350451186838,5.346705930304874,suspeita
+hybrid,44,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,3.698187475794511,5.346705930304874,normal
+hybrid,44,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,8.260020924250757,5.346705930304874,suspeita
+hybrid,44,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,4.930248029746592,5.346705930304874,normal
+hybrid,44,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,5.117530533537922,5.346705930304874,normal
+hybrid,44,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,4.280909228436738,5.346705930304874,normal
+hybrid,44,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,8.536649987204154,5.346705930304874,suspeita
+hybrid,44,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,13.046865699925084,5.346705930304874,suspeita
+hybrid,44,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,10.935405684844165,5.346705930304874,suspeita
+hybrid,44,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,6.246404518021425,5.346705930304874,suspeita
+hybrid,44,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,7.580363088687449,5.346705930304874,suspeita
+hybrid,44,infraestrutura,push da Apple,17-courier.push.apple.com,25,4.1955215789107,5.346705930304874,normal
+hybrid,44,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,1.704226695068934,5.346705930304874,normal
+hybrid,44,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,24.625293016895316,5.346705930304874,suspeita
+hybrid,44,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,16.791966372775903,5.346705930304874,suspeita
+hybrid,44,UFRN,portal,portal.ufrn.br,14,1.4727152431369475,5.346705930304874,normal
+hybrid,44,UFRN,SIGAA,sigaa.ufrn.br,13,1.5777259666762709,5.346705930304874,normal
+hybrid,44,UFRN,eventos,sigeventos.ufrn.br,18,1.5559735341077598,5.346705930304874,normal
+hybrid,44,UFRN,autenticação,autenticacao.ufrn.br,20,1.613406854476601,5.346705930304874,normal
+hybrid,44,UFRN,site da ECT,www.ect.ufrn.br,15,3.7066790884277125,5.346705930304874,normal
+hybrid,44,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,2.8656026104664796,5.346705930304874,normal
+hybrid,44,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,1.0709617084208742,5.346705930304874,normal
+hybrid,44,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,2.1679708493139387,5.346705930304874,normal
+hybrid,44,serviço popular com subdomínio,YouTube,www.youtube.com,15,1.5415842554077217,5.346705930304874,normal
+hybrid,44,serviço popular com subdomínio,API do GitHub,api.github.com,14,1.1161984469776365,5.346705930304874,normal
+hybrid,44,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,1.6798196164563914,5.346705930304874,normal
+hybrid,44,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,0.7011653542151648,5.346705930304874,normal
+hybrid,44,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,2.5418646309678645,5.346705930304874,normal
+hybrid,44,serviço popular com subdomínio,Spotify,open.spotify.com,16,0.725218582391043,5.346705930304874,normal
+lexical,42,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,3.848699919087526,2.5961443115996636,suspeita
+lexical,42,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,8.90614408657404,2.5961443115996636,suspeita
+lexical,42,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,3.1127205129717086,2.5961443115996636,suspeita
+lexical,42,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,5.431955929239129,2.5961443115996636,suspeita
+lexical,42,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,5.2835489003824945,2.5961443115996636,suspeita
+lexical,42,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,4.834823916599092,2.5961443115996636,suspeita
+lexical,42,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,4.893409006775992,2.5961443115996636,suspeita
+lexical,42,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,8.88217847733913,2.5961443115996636,suspeita
+lexical,42,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,16.016025154099722,2.5961443115996636,suspeita
+lexical,42,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,11.210576420567133,2.5961443115996636,suspeita
+lexical,42,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,4.424847623015613,2.5961443115996636,suspeita
+lexical,42,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,6.866435377263979,2.5961443115996636,suspeita
+lexical,42,infraestrutura,push da Apple,17-courier.push.apple.com,25,2.5987294460785986,2.5961443115996636,suspeita
+lexical,42,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,1.4487124843654453,2.5961443115996636,normal
+lexical,42,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,26.730650260881344,2.5961443115996636,suspeita
+lexical,42,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,17.406495047044938,2.5961443115996636,suspeita
+lexical,42,UFRN,portal,portal.ufrn.br,14,1.8045573664118322,2.5961443115996636,normal
+lexical,42,UFRN,SIGAA,sigaa.ufrn.br,13,1.754799189362926,2.5961443115996636,normal
+lexical,42,UFRN,eventos,sigeventos.ufrn.br,18,1.8324606765754659,2.5961443115996636,normal
+lexical,42,UFRN,autenticação,autenticacao.ufrn.br,20,2.4151979511643975,2.5961443115996636,normal
+lexical,42,UFRN,site da ECT,www.ect.ufrn.br,15,2.945200710935744,2.5961443115996636,suspeita
+lexical,42,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,2.9342837398175603,2.5961443115996636,suspeita
+lexical,42,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,1.301112909703328,2.5961443115996636,normal
+lexical,42,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,2.061243629509803,2.5961443115996636,normal
+lexical,42,serviço popular com subdomínio,YouTube,www.youtube.com,15,0.8968916982072739,2.5961443115996636,normal
+lexical,42,serviço popular com subdomínio,API do GitHub,api.github.com,14,0.5543490431606707,2.5961443115996636,normal
+lexical,42,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,2.8632390794634612,2.5961443115996636,suspeita
+lexical,42,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,0.9705034292868685,2.5961443115996636,normal
+lexical,42,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,2.7858255521013704,2.5961443115996636,suspeita
+lexical,42,serviço popular com subdomínio,Spotify,open.spotify.com,16,0.8422782355038861,2.5961443115996636,normal
+lexical,43,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,5.095276723693405,2.762299384446604,suspeita
+lexical,43,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,16.32744436877405,2.762299384446604,suspeita
+lexical,43,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,2.5614570652711577,2.762299384446604,normal
+lexical,43,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,9.20321513475118,2.762299384446604,suspeita
+lexical,43,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,5.840723053890325,2.762299384446604,suspeita
+lexical,43,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,9.381350098721875,2.762299384446604,suspeita
+lexical,43,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,6.942709559421341,2.762299384446604,suspeita
+lexical,43,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,10.443724358633562,2.762299384446604,suspeita
+lexical,43,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,16.056195951908606,2.762299384446604,suspeita
+lexical,43,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,11.923733488730889,2.762299384446604,suspeita
+lexical,43,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,9.239075950164422,2.762299384446604,suspeita
+lexical,43,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,9.09382033748518,2.762299384446604,suspeita
+lexical,43,infraestrutura,push da Apple,17-courier.push.apple.com,25,3.4943678675239846,2.762299384446604,suspeita
+lexical,43,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,1.3238352889931886,2.762299384446604,normal
+lexical,43,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,37.92130116990815,2.762299384446604,suspeita
+lexical,43,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,20.623271395109768,2.762299384446604,suspeita
+lexical,43,UFRN,portal,portal.ufrn.br,14,1.0151986600079432,2.762299384446604,normal
+lexical,43,UFRN,SIGAA,sigaa.ufrn.br,13,1.395742261581115,2.762299384446604,normal
+lexical,43,UFRN,eventos,sigeventos.ufrn.br,18,2.0678027850681198,2.762299384446604,normal
+lexical,43,UFRN,autenticação,autenticacao.ufrn.br,20,2.4728794867971495,2.762299384446604,normal
+lexical,43,UFRN,site da ECT,www.ect.ufrn.br,15,2.3488423703888617,2.762299384446604,normal
+lexical,43,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,1.9128863305924613,2.762299384446604,normal
+lexical,43,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,0.8125323943350431,2.762299384446604,normal
+lexical,43,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,-0.05035381170233563,2.762299384446604,normal
+lexical,43,serviço popular com subdomínio,YouTube,www.youtube.com,15,1.5907816916674489,2.762299384446604,normal
+lexical,43,serviço popular com subdomínio,API do GitHub,api.github.com,14,0.4803898454698455,2.762299384446604,normal
+lexical,43,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,2.791079819515872,2.762299384446604,suspeita
+lexical,43,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,0.7981054482445347,2.762299384446604,normal
+lexical,43,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,3.960803679217615,2.762299384446604,suspeita
+lexical,43,serviço popular com subdomínio,Spotify,open.spotify.com,16,0.5793979736476861,2.762299384446604,normal
+lexical,44,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,7.45201702749373,2.8664205560173426,suspeita
+lexical,44,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,14.416895711569605,2.8664205560173426,suspeita
+lexical,44,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,4.188906165698331,2.8664205560173426,suspeita
+lexical,44,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,8.056151699213375,2.8664205560173426,suspeita
+lexical,44,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,5.22231387974736,2.8664205560173426,suspeita
+lexical,44,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,6.418719915830322,2.8664205560173426,suspeita
+lexical,44,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,5.0273981877547165,2.8664205560173426,suspeita
+lexical,44,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,7.992052617785907,2.8664205560173426,suspeita
+lexical,44,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,13.173895828336455,2.8664205560173426,suspeita
+lexical,44,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,11.051637811929414,2.8664205560173426,suspeita
+lexical,44,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,5.20409851491338,2.8664205560173426,suspeita
+lexical,44,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,6.706868491600969,2.8664205560173426,suspeita
+lexical,44,infraestrutura,push da Apple,17-courier.push.apple.com,25,3.076009994938118,2.8664205560173426,suspeita
+lexical,44,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,1.608212575915163,2.8664205560173426,normal
+lexical,44,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,26.79998621296533,2.8664205560173426,suspeita
+lexical,44,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,14.988453330855679,2.8664205560173426,suspeita
+lexical,44,UFRN,portal,portal.ufrn.br,14,1.395810123053329,2.8664205560173426,normal
+lexical,44,UFRN,SIGAA,sigaa.ufrn.br,13,1.9366263376649104,2.8664205560173426,normal
+lexical,44,UFRN,eventos,sigeventos.ufrn.br,18,2.0947990326008052,2.8664205560173426,normal
+lexical,44,UFRN,autenticação,autenticacao.ufrn.br,20,2.909017559549447,2.8664205560173426,suspeita
+lexical,44,UFRN,site da ECT,www.ect.ufrn.br,15,3.120781840638344,2.8664205560173426,suspeita
+lexical,44,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,2.8607748344951998,2.8664205560173426,normal
+lexical,44,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,0.6919837212433558,2.8664205560173426,normal
+lexical,44,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,1.6730118701474344,2.8664205560173426,normal
+lexical,44,serviço popular com subdomínio,YouTube,www.youtube.com,15,1.4418236486209062,2.8664205560173426,normal
+lexical,44,serviço popular com subdomínio,API do GitHub,api.github.com,14,0.5949266086118549,2.8664205560173426,normal
+lexical,44,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,2.565961342313191,2.8664205560173426,normal
+lexical,44,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,1.2797431475412364,2.8664205560173426,normal
+lexical,44,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,3.6143355714660914,2.8664205560173426,suspeita
+lexical,44,serviço popular com subdomínio,Spotify,open.spotify.com,16,0.7955682910593328,2.8664205560173426,normal
+semantic,42,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,2.9172914028167725,4.004502296447754,normal
+semantic,42,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,3.00055193901062,4.004502296447754,normal
+semantic,42,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,0.12704184651374817,4.004502296447754,normal
+semantic,42,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,2.4515528678894043,4.004502296447754,normal
+semantic,42,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,0.05891749635338783,4.004502296447754,normal
+semantic,42,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,0.6249390244483948,4.004502296447754,normal
+semantic,42,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,0.19396187365055084,4.004502296447754,normal
+semantic,42,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,1.3926653861999512,4.004502296447754,normal
+semantic,42,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,1.5559132099151611,4.004502296447754,normal
+semantic,42,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,1.444236159324646,4.004502296447754,normal
+semantic,42,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,0.7005224823951721,4.004502296447754,normal
+semantic,42,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,2.469844102859497,4.004502296447754,normal
+semantic,42,infraestrutura,push da Apple,17-courier.push.apple.com,25,0.47818753123283386,4.004502296447754,normal
+semantic,42,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,0.22466139495372772,4.004502296447754,normal
+semantic,42,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,7.834428310394287,4.004502296447754,suspeita
+semantic,42,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,2.3474690914154053,4.004502296447754,normal
+semantic,42,UFRN,portal,portal.ufrn.br,14,-0.3805249035358429,4.004502296447754,normal
+semantic,42,UFRN,SIGAA,sigaa.ufrn.br,13,-0.6116551160812378,4.004502296447754,normal
+semantic,42,UFRN,eventos,sigeventos.ufrn.br,18,-0.8482807278633118,4.004502296447754,normal
+semantic,42,UFRN,autenticação,autenticacao.ufrn.br,20,-0.49606361985206604,4.004502296447754,normal
+semantic,42,UFRN,site da ECT,www.ect.ufrn.br,15,1.7464444637298584,4.004502296447754,normal
+semantic,42,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,-0.0049882614985108376,4.004502296447754,normal
+semantic,42,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,-0.49930208921432495,4.004502296447754,normal
+semantic,42,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,0.5931396484375,4.004502296447754,normal
+semantic,42,serviço popular com subdomínio,YouTube,www.youtube.com,15,1.1282291412353516,4.004502296447754,normal
+semantic,42,serviço popular com subdomínio,API do GitHub,api.github.com,14,-0.17263807356357574,4.004502296447754,normal
+semantic,42,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,-0.5292618870735168,4.004502296447754,normal
+semantic,42,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,0.5205092430114746,4.004502296447754,normal
+semantic,42,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,0.3586491644382477,4.004502296447754,normal
+semantic,42,serviço popular com subdomínio,Spotify,open.spotify.com,16,-0.17996123433113098,4.004502296447754,normal
+lexical,v2,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,9.468032847556039,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,11.222703109744847,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,8.013125978058742,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,13.29728685458387,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,8.425980964452013,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,12.869019718769765,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,9.163067998737422,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,20.57411030065164,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,23.452086380818322,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,21.25745241037009,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,10.115411285382338,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,16.616301567613633,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,push da Apple,17-courier.push.apple.com,25,8.96511623592512,3.4127267767144684,suspeita
+lexical,v2,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,9.010240335949467,3.4127267767144684,suspeita
+lexical,v2,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,29.82882116829362,3.4127267767144684,suspeita
+lexical,v2,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,26.99260765815555,3.4127267767144684,suspeita
+lexical,v2,UFRN,portal,portal.ufrn.br,14,8.96785644073591,3.4127267767144684,suspeita
+lexical,v2,UFRN,SIGAA,sigaa.ufrn.br,13,6.49636529629052,3.4127267767144684,suspeita
+lexical,v2,UFRN,eventos,sigeventos.ufrn.br,18,9.012892051883412,3.4127267767144684,suspeita
+lexical,v2,UFRN,autenticação,autenticacao.ufrn.br,20,7.9056937819967485,3.4127267767144684,suspeita
+lexical,v2,UFRN,site da ECT,www.ect.ufrn.br,15,7.309415707735434,3.4127267767144684,suspeita
+lexical,v2,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,9.769373612486602,3.4127267767144684,suspeita
+lexical,v2,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,8.869983903065595,3.4127267767144684,suspeita
+lexical,v2,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,5.182319966896989,3.4127267767144684,suspeita
+lexical,v2,serviço popular com subdomínio,YouTube,www.youtube.com,15,9.919956786424917,3.4127267767144684,suspeita
+lexical,v2,serviço popular com subdomínio,API do GitHub,api.github.com,14,9.05134290710488,3.4127267767144684,suspeita
+lexical,v2,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,8.339158446272311,3.4127267767144684,suspeita
+lexical,v2,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,9.294505842755251,3.4127267767144684,suspeita
+lexical,v2,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,8.443887968354163,3.4127267767144684,suspeita
+lexical,v2,serviço popular com subdomínio,Spotify,open.spotify.com,16,10.25144724004529,3.4127267767144684,suspeita
+hybrid,v2,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,6.00755182725404,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,15.959816045630895,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,13.567904387260116,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,19.048974172288567,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,9.212664460122316,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,15.877672985111385,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,10.117004966411729,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,21.50584654660542,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,31.096476772513668,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,21.588752540616486,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,19.821552210495312,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,22.7604176472224,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,push da Apple,17-courier.push.apple.com,25,9.293716118323708,5.715944647159382,suspeita
+hybrid,v2,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,12.603213622794398,5.715944647159382,suspeita
+hybrid,v2,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,36.42049670474856,5.715944647159382,suspeita
+hybrid,v2,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,30.146113246440432,5.715944647159382,suspeita
+hybrid,v2,UFRN,portal,portal.ufrn.br,14,11.276483727931508,5.715944647159382,suspeita
+hybrid,v2,UFRN,SIGAA,sigaa.ufrn.br,13,12.208802949964175,5.715944647159382,suspeita
+hybrid,v2,UFRN,eventos,sigeventos.ufrn.br,18,9.458241650273795,5.715944647159382,suspeita
+hybrid,v2,UFRN,autenticação,autenticacao.ufrn.br,20,9.913983771519828,5.715944647159382,suspeita
+hybrid,v2,UFRN,site da ECT,www.ect.ufrn.br,15,19.81238183751629,5.715944647159382,suspeita
+hybrid,v2,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,17.022028646288845,5.715944647159382,suspeita
+hybrid,v2,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,11.197361205841663,5.715944647159382,suspeita
+hybrid,v2,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,13.107030759053478,5.715944647159382,suspeita
+hybrid,v2,serviço popular com subdomínio,YouTube,www.youtube.com,15,17.002577996750436,5.715944647159382,suspeita
+hybrid,v2,serviço popular com subdomínio,API do GitHub,api.github.com,14,14.394361079074644,5.715944647159382,suspeita
+hybrid,v2,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,7.199102758308757,5.715944647159382,suspeita
+hybrid,v2,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,13.053361473901195,5.715944647159382,suspeita
+hybrid,v2,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,11.976532780146664,5.715944647159382,suspeita
+hybrid,v2,serviço popular com subdomínio,Spotify,open.spotify.com,16,12.944002377417952,5.715944647159382,suspeita
+semantic,v2,infraestrutura,reversa IPv4 fora do laboratório,23.11.210.54.in-addr.arpa,25,0.2083299309015274,3.1914868354797363,normal
+semantic,v2,infraestrutura,lista de bloqueio por DNS (Spamhaus),23.11.210.54.zen.spamhaus.org,29,3.0763139724731445,3.1914868354797363,normal
+semantic,v2,infraestrutura,política de e-mail DMARC,_dmarc.ufrn.br,14,4.126216888427734,3.1914868354797363,suspeita
+semantic,v2,infraestrutura,SRV do Active Directory,_ldap._tcp.dc._msdcs.campus.ufrn.br,35,4.905935287475586,3.1914868354797363,suspeita
+semantic,v2,infraestrutura,CDN Akamai,e3528.dscg.akamaiedge.net,25,1.5324331521987915,3.1914868354797363,normal
+semantic,v2,infraestrutura,CDN do YouTube,rr4---sn-bg0eznek.googlevideo.com,33,1.6580791473388672,3.1914868354797363,normal
+semantic,v2,infraestrutura,CDN CloudFront,d3c4a7b9e1f2k8.cloudfront.net,29,0.07390476018190384,3.1914868354797363,normal
+semantic,v2,infraestrutura,nome público de máquina EC2,ec2-54-210-11-23.compute-1.amazonaws.com,40,4.418613910675049,3.1914868354797363,suspeita
+semantic,v2,infraestrutura,balanceador ELB da AWS,internal-api-prod-1234567890.us-east-1.elb.amazonaws.com,56,4.046645164489746,3.1914868354797363,suspeita
+semantic,v2,infraestrutura,bucket S3,meu-bucket-logs-2026.s3.sa-east-1.amazonaws.com,47,2.971451759338379,3.1914868354797363,normal
+semantic,v2,infraestrutura,Azure Front Door,afd-prod-eus-7f3a9b.azurefd.net,31,2.692023515701294,3.1914868354797363,normal
+semantic,v2,infraestrutura,servidor de vídeo da Netflix,ipv4-c072-for001-ix.1.oca.nflxvideo.net,39,3.2396013736724854,3.1914868354797363,suspeita
+semantic,v2,infraestrutura,push da Apple,17-courier.push.apple.com,25,2.018625020980835,3.1914868354797363,normal
+semantic,v2,infraestrutura,mídia do WhatsApp,mmg.whatsapp.net,16,2.123751401901245,3.1914868354797363,normal
+semantic,v2,reputação por DNS,consulta de reputação McAfee GTI,0.0.0.0.1.0.0.4e.13cbtnfnsnodxyzn7aj8yaw8n6.avqs.mcafee.com,59,11.641182899475098,3.1914868354797363,suspeita
+semantic,v2,reputação por DNS,consulta de reputação Sophos,3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.sxl4.sophosxl.net,58,8.296368598937988,3.1914868354797363,suspeita
+semantic,v2,UFRN,portal,portal.ufrn.br,14,1.9972751140594482,3.1914868354797363,normal
+semantic,v2,UFRN,SIGAA,sigaa.ufrn.br,13,2.0545477867126465,3.1914868354797363,normal
+semantic,v2,UFRN,eventos,sigeventos.ufrn.br,18,1.3639307022094727,3.1914868354797363,normal
+semantic,v2,UFRN,autenticação,autenticacao.ufrn.br,20,0.4939963221549988,3.1914868354797363,normal
+semantic,v2,UFRN,site da ECT,www.ect.ufrn.br,15,11.922367095947266,3.1914868354797363,suspeita
+semantic,v2,UFRN,ambiente virtual do IMD,ava.imd.ufrn.br,15,7.992617607116699,3.1914868354797363,suspeita
+semantic,v2,serviço popular com subdomínio,Microsoft Teams,teams.microsoft.com,19,3.0950143337249756,3.1914868354797363,normal
+semantic,v2,serviço popular com subdomínio,login do gov.br,sso.acesso.gov.br,17,2.836341619491577,3.1914868354797363,normal
+semantic,v2,serviço popular com subdomínio,YouTube,www.youtube.com,15,11.42582893371582,3.1914868354797363,suspeita
+semantic,v2,serviço popular com subdomínio,API do GitHub,api.github.com,14,2.236337661743164,3.1914868354797363,normal
+semantic,v2,serviço popular com subdomínio,arquivos do GitHub,raw.githubusercontent.com,25,0.5079798698425293,3.1914868354797363,normal
+semantic,v2,serviço popular com subdomínio,CDN do Discord,cdn.discordapp.com,18,3.2436482906341553,3.1914868354797363,suspeita
+semantic,v2,serviço popular com subdomínio,Mercado Livre,www.mercadolivre.com.br,23,3.9186418056488037,3.1914868354797363,suspeita
+semantic,v2,serviço popular com subdomínio,Spotify,open.spotify.com,16,2.9819719791412354,3.1914868354797363,normal
