@@ -146,6 +146,24 @@ lista. O repositório tem o script que baixa a lista pelo ID e confere o sha256.
 **O fine-tuning resolve o problema dos nomes reais?** Não foi medido. O v3 resolve
 retreinando com nomes reais; a adaptação continua disponível na interface local.
 
+**Por que `www.ect.ufrn.br` aparece como suspeito?** Escolhi esse exemplo de
+propósito para mostrar o limite. O score é 2,95 contra o limiar de 2,60, na seed
+42, e `infra_check.csv` mostra 19 dos 30 formatos de infraestrutura testados
+sinalizados. Hipótese, não medida: o treino usou domínios registráveis do Tranco, sem
+subdomínios como esse. A saída é treinar com subdomínios reais, o v4
+do roadmap, e usar o score para priorizar a análise e não para bloquear.
+
+**Funciona numa rede de verdade?** O modelo foi medido em nomes reais do Tranco e
+em tráfego sintético do laboratório. Em rede real há CDN, reversas e nomes
+internos, e o teste de infraestrutura mostra que muitos desses formatos são
+sinalizados. Por isso o
+slide 8 diz que é um sinal para a análise humana.
+
+**Por que o laboratório tem FPR 0?** Porque o treino e o teste vêm do mesmo
+gerador de tráfego normal: o modelo aprende o que o gerador faz. O número que
+vale para o mundo real é o FPR em nomes do Tranco de marcas nunca vistas, que não
+é zero. O laboratório serve para medir o recall, não o FPR.
+
 ## Perguntas para treinar sozinho
 
 Responder em voz alta, sem olhar o README:

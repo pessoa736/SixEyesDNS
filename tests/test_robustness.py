@@ -6,9 +6,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from source.infra_check import INFRA
 from source.robustness import (
     FAMOUS,
     mcnemar_exact,
+    real_name_strata,
     run,
     seed_summary,
     subsets,
@@ -64,9 +66,14 @@ def test_run_writes_aggregates_for_seeds_and_baseline(
     baseline = next(iter(trained_models.values())).parent
     output = tmp_path / "out"
     result = run(minimal_splits, models, baseline, output, ranking=None, bootstrap=20)
-    assert {"robustness.csv", "seeds.csv", "mcnemar.csv", "famous.csv"} <= {
-        path.name for path in output.iterdir()
-    }
+    assert {"robustness.csv", "seeds.csv", "mcnemar.csv", "famous.csv", "training.csv",
+            "infra_check.csv"} <= {path.name for path in output.iterdir()}
+    assert len(result["infra_check"]) == len(INFRA) * 6
+    assert len(result["training"]) == 6
+    for row in result["training"]:
+        assert row["parameters"] > 0 and row["epochs"] >= row["best_epoch"] >= 1
+    families = {row["subset"] for row in result["robustness"] if row["subset"].startswith("familia_")}
+    assert families, "recall por família ausente"
     seeds = {row["seed"] for row in result["robustness"]}
     assert seeds == {"42", "v2", "base"}
     assert {row["system"] for row in result["robustness"]} >= {"entropy", "isolation_forest"}
@@ -77,3 +84,16 @@ def test_run_writes_aggregates_for_seeds_and_baseline(
         for row in csv.DictReader(file):
             if row["metric"] in {"fpr", "recall"}:
                 assert float(row["ci_low"]) <= float(row["value"]) <= float(row["ci_high"])
+
+
+def test_real_name_strata_by_shape() -> None:
+    domains = np.asarray(["google.com", "bbc.co.uk", "my-long-hyphen-name.com",
+                          "xn--h-k9t.net", "abc123.com", "storagejsstrategiesfabulous.com"])
+    strata = real_name_strata(domains)
+    assert strata["reais_ate_14_caracteres"].tolist() == [True, True, False, True, True, False]
+    assert strata["reais_2_ou_mais_hifens"].tolist() == [False, False, True, False, False, False]
+    assert strata["reais_com_hifen"].tolist() == [False, False, True, False, False, False]
+    assert strata["reais_punycode"].tolist() == [False, False, False, True, False, False]
+    assert strata["reais_3_ou_mais_digitos"].tolist() == [False, False, False, False, True, False]
+    assert strata["reais_3_ou_mais_rotulos"].tolist() == [False, True, False, False, False, False]
+    assert strata["reais_30_ou_mais_caracteres"].tolist() == [False] * 5 + [True]

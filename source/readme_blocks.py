@@ -20,6 +20,9 @@ from .figure_index import FIGURES, existing
 SYSTEMS = (("entropy", "base", "Entropia"), ("isolation_forest", "base", "Isolation Forest"),
            ("semantic", "42", "DenseAE"), ("lexical", "42", "CharAE"),
            ("hybrid", "42", "HybridAE"))
+SYSTEMS_BY_STRENGTH = (("lexical", "42", "CharAE"), ("hybrid", "42", "HybridAE"),
+                       ("semantic", "42", "DenseAE"), ("entropy", "base", "Entropia"),
+                       ("isolation_forest", "base", "Isolation Forest"))
 COLUMNS = (("fpr", "normais_tranco", "FPR nomes reais"),
            ("fpr", "normais_tranco_top1000", "FPR top-1000"),
            ("fpr", "normais_laboratorio", "FPR laboratório"),
@@ -83,6 +86,167 @@ def results_table(evaluation: Path) -> str:
                     parts.append(f"{name} {pct(float(s['mean']))} ± {pct(float(s['std']))}")
             spread.append(f"- **{label}, {seeds[key]['seeds']} seeds:** " + "; ".join(parts) + ".")
     return "\n".join(lines) + ("\n\n" + "\n".join(spread) if spread else "") + "\n"
+
+
+LABELS = {"lexical": "CharAE", "hybrid": "HybridAE", "semantic": "DenseAE",
+          "entropy": "Entropia", "isolation_forest": "Isolation Forest"}
+FAMILIES = ("base32", "base64", "hex", "mixed", "low_entropy", "dictionary", "short")
+STRATA = (("reais_ate_14_caracteres", "até 14 caracteres"),
+          ("reais_15_a_19_caracteres", "15 a 19 caracteres"),
+          ("reais_20_a_29_caracteres", "20 a 29 caracteres"),
+          ("reais_30_ou_mais_caracteres", "30 caracteres ou mais"),
+          ("reais_3_ou_mais_digitos", "3 dígitos ou mais"),
+          ("reais_com_hifen", "hífen no primeiro rótulo"),
+          ("reais_2_ou_mais_hifens", "2 hífens ou mais no primeiro rótulo"),
+          ("reais_punycode", "punycode (`xn--`)"),
+          ("reais_3_ou_mais_rotulos", "3 rótulos ou mais"))
+REAL_TARGETS = ("0.001", "0.005", "0.01")
+
+
+def pct2(x: float) -> str:
+    return f"{100 * x:.2f}%".replace(".", ",")
+
+
+def ci_cell(row: dict[str, str] | None) -> str:
+    if row is None:
+        return "—"
+    return f"{pct(float(row['value']))} [{pct(float(row['ci_low']))}; {pct(float(row['ci_high']))}]"
+
+
+def training_table(evaluation: Path) -> str:
+    """Tamanho, épocas e parada de cada checkpoint do v3 (``training.csv``)."""
+    rows = [r for r in read(evaluation / "training.csv") if r["seed"] != "v2"]
+    order = {"lexical": 0, "hybrid": 1, "semantic": 2}
+    rows.sort(key=lambda r: (order.get(r["system"], 9), int(r["seed"])))
+    lines = ["| Sistema | Seed | Parâmetros | Épocas | Melhor época | Early stopping | Limiar P99 | Arquivo |",
+             "|---|---:|---:|---:|---:|---|---:|---:|"]
+    for r in rows:
+        stopped = "sim" if r["early_stopping"] == "True" else "**não**"
+        params = f"{int(r['parameters']):,}".replace(",", ".")
+        threshold = f"{float(r['threshold']):.3f}".replace(".", ",")
+        size = f"{float(r['size_kib']) / 1024:.1f}".replace(".", ",")
+        lines.append(f"| {LABELS[r['system']]} | {r['seed']} | {params} | {r['epochs']} "
+                     f"| {r['best_epoch']} | {stopped} | {threshold} | {size} MiB |")
+    return "\n".join(lines) + "\n"
+
+
+def family_table(evaluation: Path) -> str:
+    """Recall por família na zona do laboratório e sob domínio real (seed 42 e baselines)."""
+    rows = read(evaluation / "robustness.csv")
+    head = "| Família | " + " | ".join(label for _, _, label in SYSTEMS_BY_STRENGTH) + " |"
+    lines = [head, "|---|" + "---:|" * len(SYSTEMS_BY_STRENGTH)]
+    for family in FAMILIES:
+        cells = []
+        for system, seed, _ in SYSTEMS_BY_STRENGTH:
+            lab = lookup(rows, system, seed, "recall", f"familia_{family}")
+            graft = lookup(rows, system, seed, "recall", f"enxerto_{family}")
+            if lab is None and graft is None:
+                cells.append("—")
+                continue
+            cells.append(" / ".join(pct(float(r["value"])) if r else "—" for r in (lab, graft)))
+        lines.append(f"| `{family}` | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def real_fpr_table(evaluation: Path) -> str:
+    """Recall com o corte calibrado para um FPR alvo nos nomes reais da validação."""
+    rows = read(evaluation / "robustness.csv")
+    head = "| Sistema | " + " | ".join(f"FPR alvo {pct(float(t)).replace(',0%', '%')}" for t in REAL_TARGETS) + " |"
+    lines = [head, "|---|" + "---|" * len(REAL_TARGETS)]
+    for system, seed, label in SYSTEMS_BY_STRENGTH:
+        cells = []
+        for target in REAL_TARGETS:
+            lab = lookup(rows, system, seed, f"recall_a_fpr_real_{float(target):g}", "suspeitas_laboratorio")
+            graft = lookup(rows, system, seed, f"recall_a_fpr_real_{float(target):g}", "suspeitas_enxertadas")
+            real = lookup(rows, system, seed, f"fpr_real_realizado_{float(target):g}", "normais_tranco")
+            if lab is None:
+                cells.append("—")
+                continue
+            cells.append(f"{pct(float(lab['value']))} / {pct(float(graft['value'])) if graft else '—'}"
+                         f" · FPR {pct2(float(real['value'])) if real else '—'}")
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def strata_table(evaluation: Path) -> str:
+    """FPR nos nomes reais do teste por forma do nome (seed 42 e entropia)."""
+    rows = read(evaluation / "robustness.csv")
+    systems = (("lexical", "42", "CharAE"), ("hybrid", "42", "HybridAE"), ("entropy", "base", "Entropia"))
+    lines = ["| Nomes reais do teste | Nomes | " + " | ".join(s[2] for s in systems) + " |",
+             "|---|---:|" + "---:|" * len(systems)]
+    strata = (("normais_tranco", "todos"),) + STRATA
+    for subset, label in strata:
+        first = lookup(rows, "lexical", "42", "fpr", subset)
+        if first is None:
+            continue
+        cells = [ci_cell(lookup(rows, s, seed, "fpr", subset)) for s, seed, _ in systems]
+        lines.append(f"| {label} | {int(first['total']):,} | ".replace(",", ".") + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def infra_table(evaluation: Path) -> str:
+    """Nomes no formato de infraestrutura real: score do CharAE seed 42 e quantas seeds sinalizam."""
+    rows = [r for r in read(evaluation / "infra_check.csv") if r["system"] == "lexical" and r["seed"] != "v2"]
+    seeds = sorted({r["seed"] for r in rows}, key=int)
+    lines = ["| Categoria | Nome | Formato | Score, seed 42 | Seeds que sinalizam |",
+             "|---|---|---|---:|---:|"]
+    by_domain: dict[str, list[dict[str, str]]] = {}
+    for r in rows:
+        by_domain.setdefault(r["domain"], []).append(r)
+    flagged_42 = 0
+    for domain, group in by_domain.items():
+        main = next((r for r in group if r["seed"] == "42"), group[0])
+        hits = sum(r["verdict"] == "suspeita" for r in group)
+        flagged_42 += main["verdict"] == "suspeita"
+        score = f"{float(main['score']):.2f}".replace(".", ",")
+        mark = f"**{score}**" if main["verdict"] == "suspeita" else score
+        lines.append(f"| {main['category']} | `{domain}` | {main['kind']} | {mark} | {hits} de {len(group)} |")
+    limiar = f"{float(rows[0]['threshold']):.3f}".replace(".", ",") if rows else "—"
+    return ("\n".join(lines) + f"\n\nEm negrito, acima do limiar P99 da seed 42 ({limiar}): "
+            f"**{flagged_42} de {len(by_domain)}** nomes; seeds avaliadas: {', '.join(seeds)}.\n")
+
+
+def comparison(evaluation: Path) -> str:
+    """CharAE × HybridAE na média das seeds, com McNemar pareado, sem eleger vencedor."""
+    seeds = {(r["system"], r["metric"], r["subset"]): r for r in read(evaluation / "seeds.csv")}
+    keys = (("recall", "suspeitas_laboratorio"), ("recall", "suspeitas_enxertadas"),
+            ("fpr", "normais_tranco"))
+    char = [seeds.get(("lexical", m, s)) for m, s in keys]
+    hyb = [seeds.get(("hybrid", m, s)) for m, s in keys]
+    if any(v is None for v in char + hyb):
+        return ""
+
+    def mean(row: dict[str, str]) -> float:
+        return float(row["mean"])
+
+    n = min(int(char[0]["seeds"]), int(hyb[0]["seeds"]))
+    text = f"Na média de {n} seeds, com os números da lista acima: "
+    c_recall, h_recall = mean(char[0]), mean(hyb[0])
+    c_fpr, h_fpr = mean(char[2]), mean(hyb[2])
+    # Diferença de FPR menor que o desvio entre seeds não é troca: é a mesma faixa.
+    noise = max(float(char[2]["std"]), float(hyb[2]["std"]))
+    if abs(c_fpr - h_fpr) <= noise:
+        leader = "CharAE" if c_recall >= h_recall else "HybridAE"
+        text += ("os falsos positivos do CharAE e do HybridAE em nomes reais ficam na mesma "
+                 f"faixa, dentro da variação entre seeds, e o {leader} encontra mais túneis.")
+    elif c_recall >= h_recall and c_fpr > h_fpr:
+        text += "há uma troca, não um vencedor: o CharAE encontra mais túneis e o HybridAE erra menos em nomes reais."
+    elif h_recall >= c_recall and h_fpr > c_fpr:
+        text += "há uma troca, não um vencedor: o HybridAE encontra mais túneis e o CharAE erra menos em nomes reais."
+    else:
+        leader = "CharAE" if c_recall >= h_recall else "HybridAE"
+        text += f"o {leader} tem mais recall sem ter mais falsos positivos em nomes reais."
+    path = evaluation / "mcnemar.csv"
+    if path.is_file():
+        pairs = sorted(read(path), key=lambda r: int(r["seed"]))
+        if pairs:
+            values = "; ".join(f"seed {r['seed']}, p = {float(r['p_value']):.3g}".replace(".", ",")
+                               for r in pairs)
+            text += (" No teste de McNemar pareado, que compara os acertos dos dois no mesmo "
+                     f"teste: {values}.")
+            if all(float(r["p_value"]) < 0.05 for r in pairs):
+                text += " Em todas as seeds p < 0,05: a diferença nos acertos não se explica por acaso."
+    return text + "\n"
 
 
 def before_after_table(evaluation: Path) -> str:
@@ -159,6 +323,21 @@ def blocks(root: Path, evaluation: Path) -> dict[str, str]:
     summary = root / "data" / "processed" / "v3" / "summary.json"
     if summary.is_file():
         out["dados-v3"] = dataset_table(summary)
+    if (evaluation / "seeds.csv").is_file():
+        sentence = comparison(evaluation)
+        if sentence:
+            out["comparacao"] = sentence
+    if (evaluation / "training.csv").is_file():
+        out["treino-v3"] = training_table(evaluation)
+    if (evaluation / "infra_check.csv").is_file():
+        out["infra"] = infra_table(evaluation)
+    rows = read(evaluation / "robustness.csv")
+    if any(r["subset"].startswith("familia_") for r in rows):
+        out["familias"] = family_table(evaluation)
+    if any(r["metric"].startswith("recall_a_fpr_real_") for r in rows):
+        out["baselines-reais"] = real_fpr_table(evaluation)
+    if any(r["subset"].startswith("reais_") for r in rows):
+        out["estratos"] = strata_table(evaluation)
     return out
 
 

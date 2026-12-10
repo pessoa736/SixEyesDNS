@@ -42,3 +42,23 @@ def _summary(tmp_path: Path, splits: Path) -> Path:
     path = tmp_path / "summary.json"
     path.write_text(json.dumps({"splits": {"train": {"real_domains": 70}}}), encoding="utf-8")
     return path
+
+
+def test_importing_the_module_does_not_change_global_style() -> None:
+    import importlib
+
+    import matplotlib.pyplot as plt
+
+    from source import report_figures
+
+    before = dict(plt.rcParams)
+    importlib.reload(report_figures)
+    assert plt.rcParams["axes.titlelocation"] == before["axes.titlelocation"]
+    assert plt.rcParams["font.size"] == before["font.size"]
+
+    @report_figures.styled
+    def inside() -> str:
+        return plt.rcParams["axes.titlelocation"]
+
+    assert inside() == "left"
+    assert plt.rcParams["axes.titlelocation"] == before["axes.titlelocation"]

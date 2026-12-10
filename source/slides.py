@@ -254,6 +254,7 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
             "Limites",
             "  túneis curtos levam poucos bits por consulta e escapam",
             "  o modelo vê só o nome; tráfego do laboratório é sintético",
+            infra_limit(Path(evaluation)),
             "  é um sinal para priorizar análise humana, não um bloqueador",
             "Próximo passo: agregar consultas por zona ao longo do tempo.",
         ], width=70, size=16, gap=0.012)
@@ -278,6 +279,18 @@ def build(output: Path, evaluation: Path, summary: Path, root: Path) -> int:
     return count[0]
 
 
+def infra_limit(evaluation: Path) -> str:
+    """Linha do slide de limites: formatos de infraestrutura sinalizados, do infra_check.csv."""
+    path = evaluation / "infra_check.csv"
+    if not path.is_file():
+        return "  o FPR vale para nomes do Tranco, não para toda a infraestrutura de uma rede"
+    rows = [r for r in csv.DictReader(path.open(newline="", encoding="utf-8"))
+            if r["system"] == "lexical" and r["seed"] == "42"]
+    flagged = sum(r["verdict"] == "suspeita" for r in rows)
+    return (f"  o FPR vale para nomes do Tranco: {flagged} de {len(rows)} formatos de "
+            "infraestrutura testados (ex.: www.ect.ufrn.br) são sinalizados")
+
+
 def compare(n: Numbers, seed: str) -> str:
     """Frase CharAE × HybridAE tirada dos números, sem eleger "o melhor modelo"."""
     try:
@@ -287,6 +300,14 @@ def compare(n: Numbers, seed: str) -> str:
                n.value("hybrid", seed, "fpr", "normais_tranco"))
     except KeyError:
         return "Os autoencoders de caracteres encontram muito mais túneis que os baselines."
+    sc = n.spread("lexical", "fpr", "normais_tranco")
+    sh = n.spread("hybrid", "fpr", "normais_tranco")
+    if sc and sh and sc[2] > 1 and sh[2] > 1:
+        # Diferença de FPR menor que o desvio entre seeds é a mesma faixa, não uma troca.
+        if abs(sc[0] - sh[0]) <= max(sc[1], sh[1]):
+            leader = "CharAE" if char[0] >= hyb[0] else "HybridAE"
+            return (f"{leader} encontra mais túneis; nos nomes reais os dois erram na mesma faixa "
+                    f"(diferença dentro do desvio entre seeds).")
     if char[0] >= hyb[0] and char[1] > hyb[1]:
         return "CharAE encontra mais túneis; HybridAE erra menos em nomes reais. Há uma troca, não um vencedor."
     if hyb[0] >= char[0] and hyb[1] > char[1]:

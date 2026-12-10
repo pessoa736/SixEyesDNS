@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 from collections import defaultdict
 from pathlib import Path
 
@@ -44,12 +45,24 @@ DEFAULT_SEED = "42"
 EXAMPLES = ("google.com", "sigaa.ufrn.br", "6222f8b896.cdn.nuvem",
             "mzxw6ytboi2dqnrrgq3tmnzzhe.t.example.com")
 
-plt.rcParams.update({
+# Estilo das figuras do v3. Fica num dicionário e só vale dentro de cada função
+# de figura (``styled``): um ``plt.rcParams.update`` no import vazava para
+# qualquer figura feita depois no mesmo processo (as do v2 e os testes delas).
+STYLE = {
     "font.size": 12, "axes.titlesize": 14, "axes.labelsize": 12, "legend.fontsize": 11,
     "xtick.labelsize": 11, "ytick.labelsize": 11, "axes.spines.top": False,
     "axes.spines.right": False, "figure.dpi": 110, "savefig.dpi": 160,
     "axes.titleweight": "bold", "axes.titlelocation": "left",
-})
+}
+
+
+def styled(function):
+    """Aplica ``STYLE`` só durante a chamada, inclusive no ``savefig``."""
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        with plt.rc_context(STYLE):
+            return function(*args, **kwargs)
+    return wrapper
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -82,6 +95,7 @@ def metric(rows: list[dict[str, str]], system: str, seed: str, name: str, subset
 
 
 # ------------------------------------------------------------------ 1. antes x depois
+@styled
 def before_after(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
     """FPR em nomes reais e recall nas suspeitas: v2 (só laboratório) × v3."""
     subsets = [("fpr", "normais_tranco_top1000"), ("fpr", "normais_tranco"),
@@ -141,6 +155,7 @@ class Scored:
         return percentile_threshold(self.validation["scores"][self.validation["labels"] == 0])
 
 
+@styled
 def roc_pr(scored: dict[tuple[str, str], Scored], output: Path) -> Path:
     figure, (left, right) = plt.subplots(1, 2, figsize=(12.5, 5))
     for key, item in scored.items():
@@ -174,6 +189,7 @@ def roc_pr(scored: dict[tuple[str, str], Scored], output: Path) -> Path:
     return save(figure, output / "roc-pr-v3.png")
 
 
+@styled
 def score_distributions(item: Scored, output: Path, name: str) -> Path:
     table = item.test
     groups = {
@@ -201,6 +217,7 @@ def score_distributions(item: Scored, output: Path, name: str) -> Path:
     return save(figure, output / f"score-distributions-{name}.png")
 
 
+@styled
 def operating_curve(item: Scored, output: Path, name: str) -> Path:
     """Recall e FPR em função do limiar, com o P99 marcado."""
     table = item.test
@@ -228,6 +245,7 @@ def operating_curve(item: Scored, output: Path, name: str) -> Path:
 
 
 # ------------------------------------------------------------------ 3. por família
+@styled
 def recall_by_family(item: Scored, output: Path, name: str) -> Path:
     table = item.test
     families: dict[str, dict[str, list[bool]]] = defaultdict(lambda: {"lab": [], "graft": []})
@@ -265,6 +283,7 @@ def recall_by_family(item: Scored, output: Path, name: str) -> Path:
 
 
 # ------------------------------------------------------------------ 4. operação
+@styled
 def alerts(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
     systems = [s for s in ("lexical", "hybrid", "semantic") if metric(rows, s, seed, "fpr", "normais_tranco")]
     prevalences = ("0.001", "0.01")
@@ -293,6 +312,7 @@ def alerts(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -
 
 
 # ------------------------------------------------------------------ 5. seeds
+@styled
 def seeds(rows: list[dict[str, str]], output: Path) -> Path:
     wanted = [("fpr", "normais_tranco"), ("fpr", "normais_laboratorio"),
               ("recall", "suspeitas_laboratorio"), ("recall", "suspeitas_enxertadas"),
@@ -318,6 +338,7 @@ def seeds(rows: list[dict[str, str]], output: Path) -> Path:
 
 
 # ------------------------------------------------------------------ 6. famosos
+@styled
 def famous(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
     data = {(r["system"], r["seed"], r["domain"]): (float(r["score"]), float(r["threshold"]))
             for r in rows if r["system"] == "lexical"}
@@ -344,7 +365,59 @@ def famous(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -
     return save(figure, output / "famous-domains.png")
 
 
+# ------------------------------------------------------------------ 6b. infraestrutura
+@styled
+def infra(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
+    """Score menos limiar de cada formato de infraestrutura (CharAE v3), do ``infra_check.csv``."""
+    items = sorted(((float(r["score"]) - float(r["threshold"]), r["domain"]) for r in rows
+                    if r["system"] == "lexical" and r["seed"] == seed))
+    figure, ax = plt.subplots(figsize=(10, 0.3 * len(items) + 1.6))
+    for i, (gap, _) in enumerate(items):
+        flagged = gap > 0
+        ax.barh(i, gap, color=OKABE_ITO["lexical"] if flagged else "#bbbbbb", height=0.7)
+    ax.axvline(0, color="black", ls="--", lw=1.5)
+    ax.set_yticks(range(len(items)), [d for _, d in items], fontfamily="monospace", fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlabel("score − limiar (à direita do zero = sinalizado)")
+    flagged = sum(1 for gap, _ in items if gap > 0)
+    ax.set_title(f"Formatos de infraestrutura: o CharAE sinaliza {flagged} de {len(items)}")
+    figure.tight_layout()
+    return save(figure, output / "infra-check.png")
+
+
+# ------------------------------------------------------------------ 6c. forma do nome
+@styled
+def strata(rows: list[dict[str, str]], output: Path, seed: str = DEFAULT_SEED) -> Path:
+    """FPR nos nomes reais por forma do nome (comprimento, dígitos, hífen...), com IC de Wilson."""
+    from .readme_blocks import STRATA
+    order = (("normais_tranco", "todos os nomes reais"),) + tuple(STRATA)
+    systems = ("lexical", "hybrid", "semantic")
+    data = {(r["system"], r["subset"]): r for r in rows
+            if r["metric"] == "fpr" and r["seed"] == seed and r["system"] in systems}
+    figure, ax = plt.subplots(figsize=(10, 0.62 * len(order) + 1.8))
+    height = 0.26
+    for j, system in enumerate(systems):
+        for i, (subset, _) in enumerate(order):
+            row = data.get((system, subset))
+            if row is None:
+                continue
+            value, low, high = (float(row[k]) for k in ("value", "ci_low", "ci_high"))
+            y = i + (j - 1) * height
+            ax.barh(y, value, height=height * 0.9, color=OKABE_ITO[system],
+                    label=LABELS[system] if i == 0 else None)
+            ax.plot([low, high], [y, y], color="black", lw=1)
+    ax.set_yticks(range(len(order)), [label.replace("`", "") for _, label in order])
+    ax.invert_yaxis()
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    ax.set_xlabel("FPR nos nomes reais do teste (barra preta = IC de Wilson 95%)")
+    ax.set_title("FPR por forma do nome: nomes longos e punycode concentram o erro")
+    ax.legend(loc="lower right")
+    figure.tight_layout()
+    return save(figure, output / "real-name-strata.png")
+
+
 # ------------------------------------------------------------------ 7. caracteres
+@styled
 def character_errors(scored: dict[tuple[str, str], Scored], output: Path) -> Path:
     import torch
     from .features import encode_domain
@@ -375,6 +448,7 @@ def character_errors(scored: dict[tuple[str, str], Scored], output: Path) -> Pat
 
 
 # ------------------------------------------------------------------ 8. treino
+@styled
 def training_curves(models_dir: Path, output: Path) -> Path:
     import json
     modes = [m for m in ("lexical", "hybrid", "semantic") if any(models_dir.glob(f"{m}-s*/history.json"))]
@@ -400,6 +474,9 @@ def run(splits_dir: Path, models_dir: Path, baseline_dir: Path, evaluation: Path
         output: Path) -> list[Path]:
     rows = read_csv(evaluation / "robustness.csv")
     written = [before_after(rows, output), alerts(rows, output), famous(read_csv(evaluation / "famous.csv"), output)]
+    if (evaluation / "infra_check.csv").is_file():
+        written.append(infra(read_csv(evaluation / "infra_check.csv"), output))
+    written.append(strata(rows, output))
     if any(r["seed"] not in {"v2", "base", DEFAULT_SEED} for r in rows):
         written.append(seeds(rows, output))
     validation_rows = read_rows(splits_dir / "validation.csv")
