@@ -106,7 +106,7 @@
   let mode = "main", index = 0, lastMain = 0;
   const onEnter = {};
   const select = $("apendice");
-  apx.forEach((s, k) => {
+  if (select) apx.forEach((s, k) => {
     const o = document.createElement("option"); o.value = String(k); o.textContent = s.dataset.title; select.appendChild(o);
   });
 
@@ -122,14 +122,14 @@
     $("titulo-slide").textContent = mode === "main" ? (s.dataset.title || "") : "Apêndice · Esc volta à apresentação";
     $("progresso").firstElementChild.style.width = mode === "main" ? (100 * index / (main.length - 1)) + "%" : "0";
     document.body.classList.toggle("modo-apx", mode === "apx");
-    select.value = mode === "apx" ? String(index) : "";
+    if (select) select.value = mode === "apx" ? String(index) : "";
     history.replaceState(null, "", "#" + (mode === "main" ? index + 1 : "a" + (index + 1)));
     hideTip();
     const fn = onEnter[s.dataset.title];
     if (fn) fn();
   }
   const go = (i) => show(mode, i);
-  select.addEventListener("change", () => {
+  if (select) select.addEventListener("change", () => {
     if (select.value === "") show("main", lastMain); else show("apx", +select.value);
     select.blur();
   });
@@ -176,7 +176,7 @@
     touchX = null;
   });
 
-  // Cronômetro de 10 minutos, ligado com T.
+  // Cronômetro do tempo de fala, ligado com T.
   let clockStart = null, clockTimer = null;
   function toggleClock() {
     const c = $("relogio");
@@ -184,8 +184,7 @@
       c.hidden = false; clockStart = Date.now();
       clockTimer = setInterval(() => {
         const s = Math.floor((Date.now() - clockStart) / 1000);
-        c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} / 10:00`;
-        c.classList.toggle("passou", s >= 600);
+        c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
       }, 250);
     } else { c.hidden = true; clearInterval(clockTimer); }
   }
