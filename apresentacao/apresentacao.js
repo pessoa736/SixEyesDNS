@@ -1,7 +1,8 @@
 // Apresentação interativa do SixEyesDNS. Os números vêm de
-// results/evaluation/*.csv (dataset-v2, teste por registro) e de
-// results/evaluation/ablation.md; o slide ao vivo usa ../sixeyes.js e os
-// mesmos pesos da página da demonstração.
+// results/evaluation-v3/robustness.csv e seeds.csv (teste do dataset-v3 por
+// domínio único, limiar P99, seed 42; média ± desvio de 3 seeds na dica) e,
+// para o λ do HybridAE, de results/evaluation/ablation.md (dataset-v2). O
+// slide ao vivo usa ../sixeyes.js e os mesmos pesos da demonstração.
 (function () {
   "use strict";
 
@@ -15,12 +16,14 @@
     const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1), i = Math.min(Math.floor(x), RAMP.length - 2), f = x - i;
     return "rgb(" + RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * f)).join(",") + ")";
   }
-  const METRICS = {"p99":{"Entropia":{"precision":0.9174,"recall":0.3384,"f1":0.4944,"fpr":0.0179,"roc_auc":0.7613,"fp":46,"fn":999},"Isolation Forest":{"precision":0.8936,"recall":0.3225,"f1":0.474,"fpr":0.0226,"roc_auc":0.8116,"fp":58,"fn":1023},"DenseAE":{"precision":0.9811,"recall":0.4477,"f1":0.6148,"fpr":0.0051,"roc_auc":0.9492,"fp":13,"fn":834},"CharAE":{"precision":0.9817,"recall":0.9921,"f1":0.9868,"fpr":0.0109,"roc_auc":0.9997,"fp":28,"fn":12},"HybridAE":{"precision":0.9906,"recall":0.9808,"f1":0.9857,"fpr":0.0055,"roc_auc":0.9993,"fp":14,"fn":29}},"best_f1":{"Entropia":{"precision":0.6012,"recall":0.6907,"f1":0.6428,"fpr":0.27,"roc_auc":0.7613,"fp":692,"fn":467},"Isolation Forest":{"precision":0.6774,"recall":0.655,"f1":0.666,"fpr":0.1838,"roc_auc":0.8116,"fp":471,"fn":521},"DenseAE":{"precision":0.8022,"recall":0.8623,"f1":0.8312,"fpr":0.1252,"roc_auc":0.9492,"fp":321,"fn":208},"CharAE":{"precision":0.9993,"recall":0.9887,"f1":0.994,"fpr":0.0004,"roc_auc":0.9997,"fp":1,"fn":17},"HybridAE":{"precision":0.9906,"recall":0.9808,"f1":0.9857,"fpr":0.0055,"roc_auc":0.9993,"fp":14,"fn":29}}};
+  // [valor seed 42 ou baseline, IC 95% inferior, superior, [média, desvio] de 3 seeds ou null]
+  const V3 = {"Entropia":{"rec_lab":[0.4201,0.3955,0.4452,null],"rec_enx":[0.5056,0.4797,0.5315,null],"fpr_real":[0.0007,0.0003,0.0017,null],"fpr_lab":[0.0637,0.0512,0.0789,null],"roc":[0.8817,0.8722,0.8905,null],"rec_all":[0.4617,0.4437,0.4798,null],"fpr_all":[0.011,0.0088,0.0136,null]},"Isolation Forest":{"rec_lab":[0.2154,0.1954,0.2368,null],"rec_enx":[0.187,0.1676,0.208,null],"fpr_real":[0.0047,0.0033,0.0068,null],"fpr_lab":[0.0578,0.0459,0.0725,null],"roc":[0.8664,0.8588,0.8735,null],"rec_all":[0.2016,0.1875,0.2165,null],"fpr_all":[0.0134,0.011,0.0163,null]},"DenseAE":{"rec_lab":[0.1146,0.0995,0.1317,null],"rec_enx":[0.1057,0.0908,0.1228,null],"fpr_real":[0.012,0.0095,0.015,null],"fpr_lab":[0.0,0.0,0.0032,null],"roc":[0.8472,0.8394,0.855,null],"rec_all":[0.1103,0.0995,0.1222,null],"fpr_all":[0.01,0.008,0.0126,null]},"CharAE":{"rec_lab":[0.9675,0.9573,0.9754,[0.9746,0.0064]],"rec_enx":[0.9916,0.9854,0.9952,[0.9904,0.002]],"fpr_real":[0.0133,0.0107,0.0165,[0.0127,0.0008]],"fpr_lab":[0.0,0.0,0.0032,[0.0,0.0]],"roc":[0.9986,0.9982,0.999,[0.9987,0.0]],"rec_all":[0.9792,0.9734,0.9838,[0.9823,0.0027]],"fpr_all":[0.0111,0.0089,0.0138,[0.0106,0.0007]]},"HybridAE":{"rec_lab":[0.7641,0.742,0.7848,[0.7694,0.0367]],"rec_enx":[0.8627,0.8439,0.8796,[0.8303,0.0491]],"fpr_real":[0.0116,0.0092,0.0146,[0.012,0.0016]],"fpr_lab":[0.0,0.0,0.0032,[0.0003,0.0005]],"roc":[0.9939,0.9929,0.9949,[0.9932,0.0006]],"rec_all":[0.8121,0.7975,0.8258,[0.799,0.0399]],"fpr_all":[0.0097,0.0077,0.0122,[0.0101,0.0013]]}};
   const FAMILIES = ["base32", "base64", "hex", "mixed", "low_entropy", "dictionary", "short"];
-  const FAMILY = {"Entropia":{"base32":0.7678,"base64":0.6714,"dictionary":0.0086,"hex":0.5139,"low_entropy":0.0,"mixed":0.3679,"short":0.0791},"Isolation Forest":{"base32":0.6209,"base64":0.4095,"dictionary":0.0,"hex":0.8519,"low_entropy":0.2254,"mixed":0.0943,"short":0.0837},"DenseAE":{"base32":0.4313,"base64":0.2619,"dictionary":0.1974,"hex":0.7315,"low_entropy":0.9765,"mixed":0.2264,"short":0.3256},"CharAE":{"base32":1.0,"base64":1.0,"dictionary":1.0,"hex":1.0,"low_entropy":1.0,"mixed":1.0,"short":0.9442},"HybridAE":{"base32":0.9953,"base64":0.9952,"dictionary":1.0,"hex":1.0,"low_entropy":1.0,"mixed":0.9623,"short":0.9116}};
+  const FAMILY = {"Entropia":{"base32":0.8436,"base64":0.7476,"hex":0.6806,"mixed":0.5094,"low_entropy":0.0,"dictionary":0.0773,"short":0.1209},"Isolation Forest":{"base32":0.3412,"base64":0.1095,"hex":0.912,"mixed":0.0472,"low_entropy":0.1038,"dictionary":0.0,"short":0.0047},"DenseAE":{"base32":0.0,"base64":0.0095,"hex":0.0648,"mixed":0.0,"low_entropy":0.7406,"dictionary":0.0,"short":0.0},"CharAE":{"base32":0.9763,"base64":1.0,"hex":0.9954,"mixed":0.9434,"low_entropy":0.9811,"dictionary":1.0,"short":0.8744},"HybridAE":{"base32":0.891,"base64":0.7952,"hex":0.9676,"mixed":0.6557,"low_entropy":0.967,"dictionary":0.8455,"short":0.2233}};
   const LAMBDA = [[0, 0.9914, 0.0070], [0.25, 0.9954, 0.0105], [0.5, 0.9927, 0.0094], [1, 0.9808, 0.0055], [2, 0.9477, 0.0035], [4, 0.8715, 0.0031]];
   const PREVALENCE = [0.001, 0.01, 0.05, 0.10, 0.25, 0.50];
-  const METRIC_LABEL = { recall: "Recall", fpr: "FPR", precision: "Precisão", roc_auc: "ROC-AUC" };
+  const METRIC_LABEL = { rec_lab: "Recall laboratório", rec_enx: "Recall sob domínio real",
+                         fpr_real: "FPR nomes reais", fpr_lab: "FPR laboratório", roc: "ROC-AUC" };
 
   const $ = (id) => document.getElementById(id);
   const num = (x, d = 1) => x.toFixed(d).replace(".", ",");
@@ -291,46 +294,68 @@
   };
 
   // ------------------------------------------------------------------ 7: benchmark
-  const bench = { metric: "recall", policy: "p99" };
+  const bench = { metric: "rec_lab" };
   function renderBench() {
-    const data = METRICS[bench.policy];
-    const isFpr = bench.metric === "fpr";
-    const max = isFpr ? (bench.policy === "p99" ? 0.03 : 0.3) : 1;
-    const ticks = isFpr ? [0, max / 3, 2 * max / 3, max] : [0, 0.25, 0.5, 0.75, 1];
-    hbars($("bench"), SYSTEMS.map((s) => ({
-      label: s, value: data[s][bench.metric], color: COLOR[s],
-      text: bench.metric === "roc_auc" ? num(data[s].roc_auc, 4) : pct(data[s][bench.metric], isFpr ? 2 : 1),
-      tip: `<b>${s}</b><br>Precisão ${pct(data[s].precision)} · Recall ${pct(data[s].recall)}<br>FPR ${pct(data[s].fpr, 2)} · F1 ${num(data[s].f1, 3)}<br>${data[s].fp} falsos positivos · ${data[s].fn} túneis perdidos`,
-    })), { max, ticks, tickFmt: (v) => bench.metric === "roc_auc" ? num(v, 2) : pct(v, isFpr ? 1 : 0) });
-    $("bench-nota").textContent = (bench.policy === "p99"
-      ? "Limiar P99: percentil 99 dos normais da validação."
-      : "Limiar de melhor F1 na validação: os baselines ganham recall, mas o FPR explode.")
-      + " Teste: 4.073 consultas, 37% suspeitas. Passe o mouse nas barras.";
+    const key = bench.metric, isFpr = key.startsWith("fpr"), isRoc = key === "roc";
+    const max = isFpr ? 0.08 : 1;
+    const ticks = isFpr ? [0, 0.02, 0.04, 0.06, 0.08] : [0, 0.25, 0.5, 0.75, 1];
+    const fmt = (v) => isRoc ? num(v, 4) : pct(v, 1);
+    hbars($("bench"), SYSTEMS.map((s) => {
+      const [v, lo, hi, spread] = V3[s][key];
+      const extra = (lo !== null ? `<br>IC 95%: ${fmt(lo)} a ${fmt(hi)}` : "")
+        + (spread ? `<br>3 seeds: ${fmt(spread[0])} ± ${isRoc ? num(spread[1], 4) : pct(spread[1], 1)}` : "");
+      return { label: s, value: v, color: COLOR[s], text: fmt(v),
+        tip: `<b>${s}</b> · ${METRIC_LABEL[key]}<br>${fmt(v)}${extra}` };
+    }), { max, ticks, tickFmt: (v) => isRoc ? num(v, 2) : pct(v, 0) });
+    $("bench-nota").textContent = {
+      rec_lab: "Túneis do laboratório detectados.",
+      rec_enx: "Os mesmos túneis sob domínios reais, para o TLD não entregar a classe.",
+      fpr_real: "Nomes reais de marcas nunca vistas no treino marcados por engano.",
+      fpr_lab: "Normais do laboratório marcados por engano.",
+      roc: "Área sob a curva ROC no teste inteiro.",
+    }[key] + " Teste do dataset-v3 por domínio único, limiar P99, seed 42. Passe o mouse nas barras.";
   }
-  function segmented(id, key, render) {
-    const group = $(id);
-    group.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-      group.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-      bench[key] = b.dataset.v; render();
-    }));
-  }
-  segmented("metrica", "metric", renderBench);
-  segmented("politica", "policy", renderBench);
+  const group = $("metrica");
+  group.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    group.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    bench.metric = b.dataset.v; renderBench();
+  }));
   renderBench();
 
   // ------------------------------------------------------------------ 8: nomes reais
-  vbars($("reais"), [
-    { label: "CharAE v2\nsó laboratório", value: 0.9995, color: "var(--char)", text: "99,95%", tip: "CharAE v2: 1.999 de 2.000 nomes do top do Tranco marcados" },
-    { label: "HybridAE v2\nsó laboratório", value: 0.999, color: "var(--hyb)", text: "99,9%", tip: "HybridAE v2: 1.998 de 2.000" },
-    { label: "DenseAE v2\nsó laboratório", value: 0.609, color: "var(--dense)", text: "60,9%", tip: "DenseAE v2: 1.218 de 2.000" },
-    { label: "CharAE\n+ nomes reais", value: 0.009, color: "var(--previa)", text: "0,9%", tip: "Prévia v3 (uma seed): 0,9% de 6.113 marcas nunca vistas; aceita os 20 domínios famosos testados" },
-  ], { max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], tickFmt: (v) => pct(v, 0) });
+  (function reais() {
+    const data = [["DenseAE", 0.5611, V3.DenseAE.fpr_real[0], "var(--dense)"],
+                  ["CharAE", 0.9990, V3.CharAE.fpr_real[0], "var(--char)"],
+                  ["HybridAE", 0.9980, V3.HybridAE.fpr_real[0], "var(--hyb)"]];
+    const box = $("reais"); box.textContent = "";
+    const W = 560, H = 360, left = 56, gw = (W - left) / data.length;
+    const s = svg(W, H + 60);
+    const g = el(s, "g", { class: "eixo" });
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const y = H - t * (H - 30);
+      el(g, "line", { x1: left, x2: W, y1: y, y2: y });
+      el(g, "text", { x: left - 8, y: y + 4, "text-anchor": "end" }, pct(t, 0));
+    }
+    data.forEach(([name, v2, v3, color], i) => {
+      [[v2, "v2", 0.35], [v3, "v3", 1]].forEach(([v, tag, alpha], k) => {
+        const bw = gw * 0.34, x = left + i * gw + gw * 0.13 + k * (bw + 6);
+        const bh = Math.max(2, v * (H - 30));
+        const bar = el(s, "rect", { class: "barra", x, y: H - bh, width: bw, height: bh, rx: 4, style: `fill:${color};opacity:${alpha}` });
+        el(s, "text", { x: x + bw / 2, y: H - bh - 8, "text-anchor": "middle", class: "val", style: "font-size:15px" }, pct(v, 1));
+        el(s, "text", { x: x + bw / 2, y: H + 20, "text-anchor": "middle", style: "font-size:13px;fill:var(--muted)" }, tag);
+        withTip(bar, `<b>${name} ${tag}</b><br>${pct(v, 1)} dos nomes reais marcados como suspeitos`
+          + (tag === "v2" ? "<br>treinado só no laboratório" : "<br>treinado também com nomes reais, seed 42"));
+      });
+      el(s, "text", { x: left + i * gw + gw / 2, y: H + 44, "text-anchor": "middle", style: "font-size:16px;font-weight:600" }, name);
+    });
+    box.appendChild(s);
+  })();
 
   // ------------------------------------------------------------------ A4: escala
   vbars($("escala-dados"), [
     { label: "v1", value: 9911, color: "#c8bff5", text: "9.911", tip: "dataset-v1: túneis com sufixo .tunnel (atalho)" },
     { label: "v2", value: 20000, color: "#9a88ee", text: "20.000", tip: "dataset-v2: gerador sem sufixo fixo, 15% suspeitas" },
-    { label: "v3", value: 52401, color: "#6a4ce2", text: "52.401", tip: "dataset-v3: v2 + nomes reais do Tranco e enxertos" },
+    { label: "v3", value: 52401, color: "#6a4ce2", text: "52.401", tip: "dataset-v3: laboratório + 30.000 nomes reais do Tranco e enxertos" },
   ], { width: 520, height: 330, max: 60000, ticks: [0, 20000, 40000, 60000], tickFmt: (v) => (v / 1000) + " mil" });
   vbars($("escala-params"), [
     { label: "DenseAE", value: 4378, color: "var(--dense)", text: "4.378" },
@@ -362,9 +387,8 @@
   function renderPrev() {
     const p = PREVALENCE[+$("prev").value];
     $("prev-v").textContent = pct(p, p < 0.01 ? 1 : 0);
-    const data = METRICS.p99;
     hbars($("prev-graf"), SYSTEMS.map((s) => {
-      const { recall: r, fpr: f } = data[s];
+      const r = V3[s].rec_all[0], f = V3[s].fpr_all[0];
       const prec = (r * p) / (r * p + f * (1 - p));
       const tp = 10000 * p * r, fp = 10000 * (1 - p) * f;
       return { label: s, value: prec, color: COLOR[s],

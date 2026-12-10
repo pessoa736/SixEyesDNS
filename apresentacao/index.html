@@ -78,9 +78,9 @@
     <div><b>Laboratório</b><span>Docker · zona .test</span></div>
     <div><b>Logs DNS</b><span>dnsmasq · BIND9 · Unbound</span></div>
     <div><b>process_raw</b><span>casa rótulo e log pelo tempo</span></div>
-    <div><b>dataset.csv</b><span>20.000 consultas</span></div>
-    <div><b>Splits</b><span>sem domínio repetido</span></div>
-    <div><b>Treino</b><span>só normais</span></div>
+    <div><b>dataset-v3</b><span>laboratório + 30 mil nomes reais</span></div>
+    <div><b>Splits por marca</b><span>sem domínio repetido</span></div>
+    <div><b>Treino</b><span>só normais · 3 seeds</span></div>
     <div><b>model.pt</b><span>pesos, scaler, P99</span></div>
     <div><b>Avaliação e demo</b><span>métricas · navegador</span></div>
   </div>
@@ -96,15 +96,14 @@
       <li>Domínios terminam em <code>.test</code>, TLD reservado (RFC 2606/6761) que nunca existe na internet: os clientes scriptados não consultam um domínio real por engano</li>
       <li>7 famílias: base32, hex, base64, mixed, low_entropy, dictionary, short</li>
       <li>Normais difíceis: hashes de CDN, ids hexadecimais</li>
-      <li>v3: +30.000 nomes reais do Tranco, divididos por marca</li>
+      <li>v3: +30.000 nomes reais do Tranco, divididos por marca; metade das suspeitas vai para baixo de domínios reais</li>
     </ul>
     <table class="tab">
-      <thead><tr><th>dataset-v2</th><th>Normais</th><th>Suspeitas</th></tr></thead>
+      <thead><tr><th>dataset-v3</th><th>Normais</th><th>Nomes reais</th><th>Suspeitas</th></tr></thead>
       <tbody>
-        <tr><td>Treino</td><td>11.901</td><td>0</td></tr>
-        <tr><td>Validação</td><td>2.518</td><td>1.508</td></tr>
-        <tr><td>Teste</td><td>2.563</td><td>1.510</td></tr>
-        <tr><th>Total</th><th>16.982</th><th>3.018 (15%)</th></tr>
+        <tr><td>Treino</td><td>29.394</td><td>17.945</td><td>0</td></tr>
+        <tr><td>Validação</td><td>8.465</td><td>5.947</td><td>2.944</td></tr>
+        <tr><td>Teste</td><td>8.660</td><td>6.106</td><td>2.938</td></tr>
       </tbody>
     </table>
   </div>
@@ -126,7 +125,7 @@
       <p><span class="f">score &gt; P99 → suspeito</span> limiar só na validação</p>
     </div>
     <div class="cartao">
-      <p class="rotulo">Experimente o peso <span style="text-transform:none">λ</span> do HybridAE</p>
+      <p class="rotulo">Peso <span style="text-transform:none">λ</span> do HybridAE · ablação no dataset-v2</p>
       <input type="range" id="lambda" min="0" max="5" step="1" value="3" aria-label="Valor de λ">
       <div class="lambda-escala"><span>0</span><span>0,25</span><span>0,5</span><span>1</span><span>2</span><span>4</span></div>
       <div class="lambda-saida">
@@ -142,19 +141,24 @@
 <section class="s" data-title="Ambiente de treinamento">
   <p class="eyebrow">Ambiente de treinamento</p>
   <h2>Treino com early stopping</h2>
-  <div class="cols">
+  <div class="cols treino">
     <table class="tab">
       <tbody>
         <tr><td>Framework</td><td>PyTorch · scikit-learn</td></tr>
-        <tr><td>Hardware</td><td>GPU AMD (ROCm), CPU de reserva</td></tr>
+        <tr><td>Hardware</td><td>GPU AMD, ROCm · CPU de reserva</td></tr>
         <tr><td>Otimizador</td><td>Adam, lr 1e-3, weight decay 1e-4</td></tr>
-        <tr><td>Batch · épocas</td><td>128 · até 3.000, paciência 200</td></tr>
-        <tr><td>Corrupção</td><td>5% máscara · ruído σ = 0,01</td></tr>
-        <tr><td>Seeds</td><td>42 (v3: 42, 43, 44)</td></tr>
       </tbody>
     </table>
-    <figure><img src="perda.png" alt="Curva de perda do CharAE: treino e validação caem rápido e estabilizam; melhor época 2.755."></figure>
+    <table class="tab">
+      <tbody>
+        <tr><td>Batch · épocas</td><td>128 · até 3.000, paciência 200</td></tr>
+        <tr><td>Corrupção</td><td>5% máscara · ruído σ = 0,01</td></tr>
+        <tr><td>Seeds</td><td>42, 43 e 44</td></tr>
+      </tbody>
+    </table>
   </div>
+  <figure class="largo"><img src="treino-v3.png" alt="Curvas de perda de treino e validação do v3 nas três seeds, com a melhor época marcada."></figure>
+  <p class="nota">No v3, o CharAE parou entre as épocas 394 e 694; o HybridAE, entre 626 e 679.</p>
 </section>
 
 <section class="s" data-title="Escala">
@@ -180,18 +184,15 @@
 </section>
 
 <section class="s" data-title="Benchmark">
-  <p class="eyebrow">Benchmark · teste do dataset-v2</p>
-  <h2>Autoencoders de caracteres muito acima dos baselines</h2>
+  <p class="eyebrow">Benchmark · teste do dataset-v3</p>
+  <h2>CharAE: muitos túneis, poucos alarmes falsos</h2>
   <div class="controles">
     <div class="seg" id="metrica" role="group" aria-label="Métrica">
-      <button data-v="recall" aria-pressed="true">Recall</button>
-      <button data-v="fpr">FPR</button>
-      <button data-v="precision">Precisão</button>
-      <button data-v="roc_auc">ROC-AUC</button>
-    </div>
-    <div class="seg" id="politica" role="group" aria-label="Limiar">
-      <button data-v="p99" aria-pressed="true">Limiar P99</button>
-      <button data-v="best_f1">Limiar melhor F1</button>
+      <button data-v="rec_lab" aria-pressed="true">Recall laboratório</button>
+      <button data-v="rec_enx">Recall sob domínio real</button>
+      <button data-v="fpr_real">FPR nomes reais</button>
+      <button data-v="fpr_lab">FPR laboratório</button>
+      <button data-v="roc">ROC-AUC</button>
     </div>
   </div>
   <div id="bench" class="grafico"></div>
@@ -202,7 +203,7 @@
   <p class="eyebrow">Benchmark</p>
   <h2>Recall por família de túnel</h2>
   <div id="familias" class="grafico"></div>
-  <p class="nota">Limiar P99. Passe o mouse para ver o valor. <b>short</b> é a família mais difícil.</p>
+  <p class="nota">Túneis do laboratório no teste do v3, seed 42, limiar P99. Passe o mouse para ver o valor. <b>short</b> é a família mais difícil.</p>
 </section>
 
 <section class="s" data-title="Prevalência">
@@ -213,7 +214,7 @@
     <input type="range" id="prev" min="0" max="5" step="1" value="1">
   </div>
   <div id="prev-graf" class="grafico"></div>
-  <p class="nota">Precisão esperada = recall·p / (recall·p + FPR·(1 − p)), com recall e FPR do teste (limiar P99). Alertas por 10 mil consultas.</p>
+  <p class="nota">Precisão esperada = recall·p / (recall·p + FPR·(1 − p)), com recall e FPR do teste do v3, seed 42, limiar P99. Alertas por 10 mil consultas.</p>
 </section>
 
 <section class="s" data-title="O maior problema">
@@ -225,10 +226,10 @@
       <li>Treinado só no laboratório, o v2 marcava <b>google.com</b> como suspeito</li>
       <li>Ele detectava <b>novidade</b>, não <b>aleatoriedade</b></li>
       <li>Mudar a arquitetura não resolveu; <b>mudar os dados</b> resolveu</li>
-      <li>Outros atalhos removidos: sufixo <code>.tunnel</code>, tipo TXT, TLD</li>
+      <li>v3 com nomes reais: aceita os <b>20 domínios famosos</b> testados</li>
     </ul>
   </div>
-  <p class="nota">v2: top-2000 do ranking Tranco. Prévia v3: 6.113 marcas nunca vistas, uma seed.</p>
+  <p class="nota">FPR em 6.106 nomes reais de marcas nunca vistas no treino. v2: só laboratório · v3: seed 42.</p>
 </section>
 
 <section class="s" data-title="Atalhos removidos">
@@ -263,8 +264,8 @@
   <h2>O que fica</h2>
   <div class="cols">
     <ul class="pts">
-      <li>CharAE e HybridAE detectam <b>98–99%</b> dos túneis com <b>≤ 1%</b> de falsos positivos</li>
-      <li>O "normal" vem <b>inteiro dos dados</b> de treino</li>
+      <li>O "normal" vem <b>inteiro dos dados</b>: com nomes reais no treino, o FPR em nomes reais caiu de 99,9% para 1,3%</li>
+      <li><b>CharAE</b> manteve recall alto, 97% no laboratório e 99% sob domínio real; o HybridAE não repetiu a vantagem do v2</li>
       <li>Limiar e prevalência pesam tanto quanto a arquitetura</li>
       <li>Uso responsável: <b>priorizar</b> análise humana, não bloquear</li>
     </ul>
@@ -277,7 +278,7 @@
         <li>Ensino de segurança em DNS</li>
       </ul>
       <p class="rotulo" style="margin-top:14px">Próximos passos</p>
-      <p class="pequeno">v3 com 3 seeds · agregar consultas por zona no tempo</p>
+      <p class="pequeno">Tranco com subdomínios · túneis de ferramentas reais · agregar consultas por zona no tempo</p>
     </div>
   </div>
 </section>
