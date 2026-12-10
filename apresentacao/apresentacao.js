@@ -9,6 +9,12 @@
   const SYSTEMS = ["Entropia", "Isolation Forest", "DenseAE", "CharAE", "HybridAE"];
   const COLOR = { "Entropia": "var(--base)", "Isolation Forest": "var(--base2)", "DenseAE": "var(--dense)",
                   "CharAE": "var(--char)", "HybridAE": "var(--hyb)" };
+  // Rampa sequencial violeta do PDF (gráfico de famílias).
+  const RAMP = [[0xf4, 0xf1, 0xfd], [0xb9, 0xac, 0xf3], [0x6a, 0x4c, 0xe2], [0x2e, 0x1a, 0x8c]];
+  function ramp(t) {
+    const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1), i = Math.min(Math.floor(x), RAMP.length - 2), f = x - i;
+    return "rgb(" + RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * f)).join(",") + ")";
+  }
   const METRICS = {"p99":{"Entropia":{"precision":0.9174,"recall":0.3384,"f1":0.4944,"fpr":0.0179,"roc_auc":0.7613,"fp":46,"fn":999},"Isolation Forest":{"precision":0.8936,"recall":0.3225,"f1":0.474,"fpr":0.0226,"roc_auc":0.8116,"fp":58,"fn":1023},"DenseAE":{"precision":0.9811,"recall":0.4477,"f1":0.6148,"fpr":0.0051,"roc_auc":0.9492,"fp":13,"fn":834},"CharAE":{"precision":0.9817,"recall":0.9921,"f1":0.9868,"fpr":0.0109,"roc_auc":0.9997,"fp":28,"fn":12},"HybridAE":{"precision":0.9906,"recall":0.9808,"f1":0.9857,"fpr":0.0055,"roc_auc":0.9993,"fp":14,"fn":29}},"best_f1":{"Entropia":{"precision":0.6012,"recall":0.6907,"f1":0.6428,"fpr":0.27,"roc_auc":0.7613,"fp":692,"fn":467},"Isolation Forest":{"precision":0.6774,"recall":0.655,"f1":0.666,"fpr":0.1838,"roc_auc":0.8116,"fp":471,"fn":521},"DenseAE":{"precision":0.8022,"recall":0.8623,"f1":0.8312,"fpr":0.1252,"roc_auc":0.9492,"fp":321,"fn":208},"CharAE":{"precision":0.9993,"recall":0.9887,"f1":0.994,"fpr":0.0004,"roc_auc":0.9997,"fp":1,"fn":17},"HybridAE":{"precision":0.9906,"recall":0.9808,"f1":0.9857,"fpr":0.0055,"roc_auc":0.9993,"fp":14,"fn":29}}};
   const FAMILIES = ["base32", "base64", "hex", "mixed", "low_entropy", "dictionary", "short"];
   const FAMILY = {"Entropia":{"base32":0.7678,"base64":0.6714,"dictionary":0.0086,"hex":0.5139,"low_entropy":0.0,"mixed":0.3679,"short":0.0791},"Isolation Forest":{"base32":0.6209,"base64":0.4095,"dictionary":0.0,"hex":0.8519,"low_entropy":0.2254,"mixed":0.0943,"short":0.0837},"DenseAE":{"base32":0.4313,"base64":0.2619,"dictionary":0.1974,"hex":0.7315,"low_entropy":0.9765,"mixed":0.2264,"short":0.3256},"CharAE":{"base32":1.0,"base64":1.0,"dictionary":1.0,"hex":1.0,"low_entropy":1.0,"mixed":1.0,"short":0.9442},"HybridAE":{"base32":0.9953,"base64":0.9952,"dictionary":1.0,"hex":1.0,"low_entropy":1.0,"mixed":0.9623,"short":0.9116}};
@@ -92,22 +98,41 @@
   }
 
   // ------------------------------------------------------------------ slides
-  const slides = [...document.querySelectorAll(".s")];
-  let current = 0;
+  // A apresentação segue só os slides principais; o apêndice fica fora da
+  // sequência e se abre pelo menu "Apêndice" da barra (Esc volta).
+  const all = [...document.querySelectorAll(".s")];
+  const main = all.filter((s) => !s.classList.contains("apx"));
+  const apx = all.filter((s) => s.classList.contains("apx"));
+  let mode = "main", index = 0, lastMain = 0;
   const onEnter = {};
+  const select = $("apendice");
+  apx.forEach((s, k) => {
+    const o = document.createElement("option"); o.value = String(k); o.textContent = s.dataset.title; select.appendChild(o);
+  });
 
-  function go(i) {
-    current = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach((s, k) => s.classList.toggle("ativo", k === current));
-    const s = slides[current];
-    $("pos").textContent = `${current + 1} / ${slides.length}`;
-    $("titulo-slide").textContent = s.dataset.title || "";
-    $("progresso").firstElementChild.style.width = (100 * current / (slides.length - 1)) + "%";
-    history.replaceState(null, "", "#" + (current + 1));
+  function list() { return mode === "main" ? main : apx; }
+  function show(newMode, i) {
+    mode = newMode;
+    const L = list();
+    index = Math.max(0, Math.min(L.length - 1, i));
+    if (mode === "main") lastMain = index;
+    all.forEach((s) => s.classList.toggle("ativo", s === L[index]));
+    const s = L[index];
+    $("pos").textContent = mode === "main" ? `${index + 1} / ${main.length}` : `A${index + 1} / A${apx.length}`;
+    $("titulo-slide").textContent = mode === "main" ? (s.dataset.title || "") : "Apêndice · Esc volta à apresentação";
+    $("progresso").firstElementChild.style.width = mode === "main" ? (100 * index / (main.length - 1)) + "%" : "0";
+    document.body.classList.toggle("modo-apx", mode === "apx");
+    select.value = mode === "apx" ? String(index) : "";
+    history.replaceState(null, "", "#" + (mode === "main" ? index + 1 : "a" + (index + 1)));
     hideTip();
     const fn = onEnter[s.dataset.title];
     if (fn) fn();
   }
+  const go = (i) => show(mode, i);
+  select.addEventListener("change", () => {
+    if (select.value === "") show("main", lastMain); else show("apx", +select.value);
+    select.blur();
+  });
 
   function fit() {
     const vp = $("viewport");
@@ -116,25 +141,38 @@
   }
   addEventListener("resize", fit);
 
+  function toggleFullscreen() {
+    const d = document, e = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else (e.requestFullscreen || e.webkitRequestFullscreen)?.call(e);
+  }
+  function syncFullscreen() {
+    const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    $("tela-cheia").textContent = on ? "Sair da tela cheia" : "⛶ Tela cheia";
+    setTimeout(fit, 50);
+  }
+  document.addEventListener("fullscreenchange", syncFullscreen);
+  document.addEventListener("webkitfullscreenchange", syncFullscreen);
+  $("tela-cheia").addEventListener("click", toggleFullscreen);
+
   addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, select")) return;
-    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(current + 1); }
-    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(current - 1); }
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(index + 1); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(index - 1); }
     else if (e.key === "Home") go(0);
-    else if (e.key === "End") go(slides.length - 1);
+    else if (e.key === "End") go(list().length - 1);
+    else if (e.key === "Escape" && mode === "apx") show("main", lastMain);
     else if (e.key === "t" || e.key === "T") toggleClock();
-    else if (e.key === "f" || e.key === "F") {
-      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
-    }
+    else if (e.key === "f" || e.key === "F") toggleFullscreen();
   });
-  $("ant").addEventListener("click", () => go(current - 1));
-  $("prox").addEventListener("click", () => go(current + 1));
+  $("ant").addEventListener("click", () => go(index - 1));
+  $("prox").addEventListener("click", () => go(index + 1));
   let touchX = null;
   addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
   addEventListener("touchend", (e) => {
-    if (touchX === null || e.target.closest("input, button, a")) return;
+    if (touchX === null || e.target.closest("input, button, a, select")) return;
     const dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
     touchX = null;
   });
 
@@ -273,14 +311,14 @@
     { label: "CharAE v2\nsó laboratório", value: 0.9995, color: "var(--char)", text: "99,95%", tip: "CharAE v2: 1.999 de 2.000 nomes do top do Tranco marcados" },
     { label: "HybridAE v2\nsó laboratório", value: 0.999, color: "var(--hyb)", text: "99,9%", tip: "HybridAE v2: 1.998 de 2.000" },
     { label: "DenseAE v2\nsó laboratório", value: 0.609, color: "var(--dense)", text: "60,9%", tip: "DenseAE v2: 1.218 de 2.000" },
-    { label: "CharAE\n+ nomes reais", value: 0.009, color: "var(--ok)", text: "0,9%", tip: "Prévia v3 (uma seed): 0,9% de 6.113 marcas nunca vistas; aceita os 20 domínios famosos testados" },
+    { label: "CharAE\n+ nomes reais", value: 0.009, color: "var(--previa)", text: "0,9%", tip: "Prévia v3 (uma seed): 0,9% de 6.113 marcas nunca vistas; aceita os 20 domínios famosos testados" },
   ], { max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], tickFmt: (v) => pct(v, 0) });
 
   // ------------------------------------------------------------------ A4: escala
   vbars($("escala-dados"), [
-    { label: "v1", value: 9911, color: "var(--action)", text: "9.911", tip: "dataset-v1: túneis com sufixo .tunnel (atalho)" },
-    { label: "v2", value: 20000, color: "var(--action)", text: "20.000", tip: "dataset-v2: gerador sem sufixo fixo, 15% suspeitas" },
-    { label: "v3", value: 52401, color: "var(--action)", text: "52.401", tip: "dataset-v3: v2 + nomes reais do Tranco e enxertos" },
+    { label: "v1", value: 9911, color: "#c8bff5", text: "9.911", tip: "dataset-v1: túneis com sufixo .tunnel (atalho)" },
+    { label: "v2", value: 20000, color: "#9a88ee", text: "20.000", tip: "dataset-v2: gerador sem sufixo fixo, 15% suspeitas" },
+    { label: "v3", value: 52401, color: "#6a4ce2", text: "52.401", tip: "dataset-v3: v2 + nomes reais do Tranco e enxertos" },
   ], { width: 520, height: 330, max: 60000, ticks: [0, 20000, 40000, 60000], tickFmt: (v) => (v / 1000) + " mil" });
   vbars($("escala-params"), [
     { label: "DenseAE", value: 4378, color: "var(--dense)", text: "4.378" },
@@ -299,7 +337,7 @@
       FAMILIES.forEach((f, j) => {
         const v = FAMILY[sys][f];
         const cell = el(s, "rect", { x: left + j * cw + 2, y: top + i * ch + 2, width: cw - 4, height: ch - 4, rx: 4,
-          style: `fill:color-mix(in srgb, var(--char) ${Math.round(8 + v * 92)}%, var(--sheet))` });
+          style: `fill:${ramp(v)}` });
         el(s, "text", { x: left + j * cw + cw / 2, y: top + i * ch + ch / 2 + 6, "text-anchor": "middle",
           style: `font-size:17px;font-weight:600;pointer-events:none;fill:${v > 0.55 ? "#fff" : "var(--ink)"}` }, Math.round(100 * v) + "%");
         withTip(cell, `<b>${sys}</b> · ${f}<br>${pct(v)} dos túneis detectados`);
@@ -327,6 +365,7 @@
 
   // ------------------------------------------------------------------ início
   fit();
-  const start = parseInt(location.hash.slice(1), 10);
-  go(Number.isFinite(start) ? start - 1 : 0);
+  const h = location.hash.slice(1);
+  if (/^a\d+$/.test(h)) show("apx", parseInt(h.slice(1), 10) - 1);
+  else show("main", (parseInt(h, 10) || 1) - 1);
 })();

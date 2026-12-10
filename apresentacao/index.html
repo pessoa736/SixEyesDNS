@@ -17,26 +17,21 @@
   <h1 class="wordmark">SixEyes<span>DNS</span></h1>
   <p class="tese">Detecção de Anomalias em Consultas DNS com Autoencoders para Identificação de Tunelamento e Exfiltração de Dados</p>
   <p class="autor"><b>Davi dos Santos Passos</b><br>github.com/pessoa736/SixEyesDNS</p>
-  <p class="dica">Use ← → ou os botões abaixo · <kbd>T</kbd> mostra o cronômetro · <kbd>F</kbd> tela cheia</p>
+  <p class="dica">Use ← → ou os botões abaixo · <kbd>T</kbd> cronômetro · <kbd>F</kbd> tela cheia</p>
 </section>
 
-<!-- ============================================================ 2 motivação + objetivo -->
-<section class="s" data-title="Motivação e objetivo">
-  <p class="eyebrow">Motivação e objetivo</p>
-  <h2>De uma aula de Redes para uma pergunta de IA</h2>
-  <div class="cols">
-    <div>
-      <ol class="passos">
-        <li><b>Aula de Redes:</b> montei um laboratório DNS em Docker (dnsmasq, proxy reverso)</li>
-        <li><b>Os logs:</b> milhares de nomes consultados passando pela tela</li>
-        <li><b>A pergunta:</b> uma IA percebe quando o DNS está sendo usado para <em>esconder dados</em>?</li>
-      </ol>
-    </div>
-    <div class="cartao">
-      <p class="rotulo">Objetivo</p>
-      <p class="grande">Desenvolver e avaliar um detector baseado em <b>autoencoders</b> que, aprendendo só o padrão das consultas DNS normais, dê a cada nome um <b>score de anomalia</b> para priorizar, na análise humana, indícios de <b>tunelamento e exfiltração de dados</b>.</p>
-    </div>
-  </div>
+<!-- ============================================================ 2 objetivo -->
+<section class="s" data-title="Objetivo">
+  <p class="eyebrow">Objetivo</p>
+  <h2>Objetivo do trabalho</h2>
+  <div class="cartao objetivo"><p class="grande"><b>Geral:</b> desenvolver e avaliar um detector baseado em <b>autoencoders</b> que, aprendendo só o padrão das consultas DNS normais, dê a cada nome consultado um <b>score de anomalia</b> para priorizar, na análise humana, indícios de <b>tunelamento e exfiltração de dados</b>.</p></div>
+  <p class="rotulo">Específicos</p>
+  <ul class="pts pequeno">
+    <li>Montar um laboratório DNS local e gerar um dataset rotulado de túneis sintéticos</li>
+    <li>Comparar três autoencoders (Dense, Char, Hybrid) com baselines clássicos</li>
+    <li>Calibrar o limiar sem usar o teste e medir precisão, recall, FPR e ROC-AUC</li>
+    <li>Analisar os limites: prevalência real, nomes reais e famílias difíceis</li>
+  </ul>
 </section>
 
 <!-- ============================================================ 3 desafio -->
@@ -73,7 +68,7 @@
     </ul>
     <div>
       <p class="rotulo">Como o domínio entra no modelo</p>
-      <p class="dom" style="font-size:19px;word-break:normal">Canary.Mail.Cobalto.test. <span class="seta">→</span> canary.mail.cobalto</p>
+      <p class="dom" style="font-size:16px;word-break:normal">Canary.Mail.Cobalto.test. <span class="seta">→</span> canary.mail.cobalto</p>
       <p class="nota" style="margin:-8px 0 10px;padding:0">O <code>.test</code> só existe para o laboratório não tocar domínios reais; é removido antes do modelo para não virar atalho.</p>
       <div class="tokens" id="tokens"></div>
       <p class="nota">64 posições · vocabulário de 41 símbolos (a–z, 0–9, - _ . , PAD, UNK) · mais 42 atributos lexicais (comprimento, entropia, frequências)</p>
@@ -160,20 +155,6 @@
   <p class="nota">v2: top-2000 do ranking Tranco. Prévia v3: 6.113 marcas nunca vistas, uma seed.</p>
 </section>
 
-<!-- ============================================================ 9 demonstração -->
-<section class="s" data-title="Demonstração">
-  <p class="eyebrow">Demonstração</p>
-  <h2>A página inteira roda no navegador</h2>
-  <div class="demo-links">
-    <a class="demo" href="../#dominio" target="_blank" rel="noopener"><b>Testar domínio</b><span>v2 e v3 lado a lado, com erro por caractere</span></a>
-    <a class="demo" href="../#monitor" target="_blank" rel="noopener"><b>Monitor ao vivo</b><span>resolvedor simulado; alerta com 5 suspeitas da mesma zona em 60 s</span></a>
-    <a class="demo" href="../#log" target="_blank" rel="noopener"><b>Analisar arquivo</b><span>log do dnsmasq, BIND9 ou Unbound, lido localmente</span></a>
-  </div>
-  <div class="cartao" style="margin-top:28px"><p class="rotulo">Roteiro da demo</p>
-    <p class="pequeno">1. <code>google.com</code>: v2 suspeito, v3 normal · 2. hash de CDN · 3. payload base32 com o mapa de erro · 4. Monitor ao vivo, cenário de exfiltração em 10×</p></div>
-  <p class="nota">Pesos exportados para JavaScript; um teste exige o mesmo score do PyTorch (diferença &lt; 1e-4). Nada sai do navegador.</p>
-</section>
-
 <!-- ============================================================ 10 conclusões -->
 <section class="s" data-title="Conclusões e oportunidade">
   <p class="eyebrow">Conclusões · oportunidade</p>
@@ -217,14 +198,6 @@
     <p>Paszke et al. <i>PyTorch.</i> NeurIPS 2019 · Pedregosa et al. <i>Scikit-learn.</i> JMLR 2011.</p>
     <p>Ferramentas: NumPy, Matplotlib, Gradio, Docker, Dnsmasq, BIND9, Unbound, Kea.</p>
   </div>
-</section>
-
-<!-- ============================================================ fim -->
-<section class="s capa" data-title="Obrigado">
-  <h1 class="wordmark">Obrigado<span>!</span></h1>
-  <p class="tese">Perguntas?</p>
-  <p class="autor">pessoa736.github.io/SixEyesDNS · github.com/pessoa736/SixEyesDNS</p>
-  <p class="dica">Depois deste slide vem o apêndice, para responder perguntas.</p>
 </section>
 
 <!-- ============================================================ apêndice -->
@@ -340,6 +313,14 @@
   </ul>
 </section>
 
+<!-- ============================================================ fim -->
+<section class="s capa fim" data-title="Obrigado">
+  <h1 class="wordmark">Obrigado<span>!</span></h1>
+  <p class="tese">Perguntas?</p>
+  <p class="autor">pessoa736.github.io/SixEyesDNS · github.com/pessoa736/SixEyesDNS</p>
+  <p class="dica">Apêndice para perguntas: botão “Apêndice” na barra de baixo.</p>
+</section>
+
 </div>
 </div>
 
@@ -349,6 +330,10 @@
   <button id="prox" aria-label="Próximo slide">→</button>
   <span id="titulo-slide"></span>
   <span id="relogio" hidden>0:00</span>
+  <label class="apx-menu"><span>Apêndice</span>
+    <select id="apendice" aria-label="Ir para um slide do apêndice"><option value="">Apêndice…</option></select>
+  </label>
+  <button id="tela-cheia" class="claro" aria-label="Tela cheia" title="Tela cheia (F)">⛶ Tela cheia</button>
   <a href="../#apresentacao" class="voltar">voltar ao site</a>
 </nav>
 <div id="progresso"><div></div></div>
