@@ -39,6 +39,9 @@ def canvas(title: str, subtitle: str, figsize: tuple[float, float]) -> tuple[Fig
     return figure, axis
 
 
+PAD = 0.012  # pad do FancyBboxPatch: as setas começam e terminam fora da borda
+
+
 def box(
     axis: Axes,
     x: float,
@@ -51,7 +54,7 @@ def box(
 ) -> None:
     patch = FancyBboxPatch(
         (x, y), width, height,
-        boxstyle="round,pad=0.012,rounding_size=0.018",
+        boxstyle=f"round,pad={PAD},rounding_size=0.018",
         linewidth=1.4, edgecolor=COLORS["edge"], facecolor=COLORS[color],
     )
     axis.add_patch(patch)
@@ -79,18 +82,24 @@ def flow_row(
     height: float,
     colors: list[str] | None = None,
     fontsize: float = 10,
+    reverse: bool = False,
 ) -> list[tuple[float, float, float, float]]:
-    left, right, gap = 0.035, 0.965, 0.025
+    """Caixas em linha, ligadas por setas; ``reverse`` desenha da direita para a esquerda."""
+    left, right, gap = 0.035, 0.965, 0.05
     width = (right - left - gap * (len(labels) - 1)) / len(labels)
     bounds = []
     for index, label in enumerate(labels):
-        x = left + index * (width + gap)
+        slot = len(labels) - 1 - index if reverse else index
+        x = left + slot * (width + gap)
         color = colors[index] if colors else "blue"
         box(axis, x, y, width, height, label, color, fontsize)
         bounds.append((x, y, width, height))
         if index:
             px, py, pw, ph = bounds[index - 1]
-            arrow(axis, (px + pw, py + ph / 2), (x, y + height / 2))
+            if reverse:
+                arrow(axis, (px - PAD, py + ph / 2), (x + width + PAD, y + height / 2))
+            else:
+                arrow(axis, (px + pw + PAD, py + ph / 2), (x - PAD, y + height / 2))
     return bounds
 
 
@@ -114,8 +123,10 @@ def pipeline_figure() -> tuple[Figure, Axes]:
         ["green", "blue", "blue", "yellow", "yellow"],
     )
     tx, ty, tw, th = first[-1]
-    box(axis, tx, 0.77, tw, 0.11, "Tranco JZW4Y\n30.000 nomes reais", "red")
-    arrow(axis, (tx + tw / 2, 0.77), (tx + tw / 2, ty + th))
+    box(axis, tx, 0.79, tw, 0.09, "Tranco JZW4Y\n30.000 nomes reais", "red")
+    arrow(axis, (tx + tw / 2, 0.79 - PAD), (tx + tw / 2, ty + th + PAD))
+    # A segunda linha volta da direita para a esquerda: a seta desce reto
+    # de real_names para os splits, sem cruzar nenhuma caixa.
     second = flow_row(
         axis,
         [
@@ -128,8 +139,10 @@ def pipeline_figure() -> tuple[Figure, Axes]:
         0.2,
         0.17,
         ["yellow", "purple", "purple", "green", "green"],
+        reverse=True,
     )
-    arrow(axis, (tx + tw / 2, ty), (second[0][0] + second[0][2] / 2, 0.37), rad=-0.08)
+    sx, sy, sw, sh = second[0]
+    arrow(axis, (tx + tw / 2, ty - PAD), (sx + sw / 2, sy + sh + PAD))
     axis.text(
         0.5, 0.08,
         "Treino usa somente normais · o limiar P99 é escolhido na validação, nunca no teste · "
@@ -187,7 +200,7 @@ def architectures_figure() -> tuple[Figure, Axes]:
             y = 0.64 - index * 0.17
             box(axis, x, y, 0.28, 0.12, step, color, 10.5)
             if previous is not None:
-                arrow(axis, (x + 0.14, previous), (x + 0.14, y + 0.12))
+                arrow(axis, (x + 0.14, previous - PAD), (x + 0.14, y + 0.12 + PAD))
             previous = y
     axis.text(
         0.5, 0.045,
@@ -253,14 +266,17 @@ def roadmap_figure() -> tuple[Figure, Axes]:
     for index, label in enumerate(top):
         box(axis, positions[index], 0.58, 0.27, 0.18, label, "green", 10.5)
         if index:
-            arrow(axis, (positions[index - 1] + 0.27, 0.67), (positions[index], 0.67))
+            arrow(axis, (positions[index - 1] + 0.27 + PAD, 0.67), (positions[index] - PAD, 0.67))
+    # A linha de baixo segue da direita para a esquerda (Fase 4 embaixo da 3),
+    # para as setas não cruzarem caixas.
     colors = ["blue", "green", "gray"]
+    slots = [2, 1, 0]
     for index, label in enumerate(bottom):
-        box(axis, positions[index], 0.22, 0.27, 0.18, label, colors[index], 10.5)
-    arrow(axis, (positions[2] + 0.135, 0.58), (positions[0] + 0.135, 0.40), rad=0.12)
-    arrow(axis, (positions[2] + 0.135, 0.58), (positions[1] + 0.135, 0.40), rad=0.08)
-    arrow(axis, (positions[0] + 0.27, 0.31), (positions[2], 0.31), rad=-0.12)
-    arrow(axis, (positions[1] + 0.27, 0.27), (positions[2], 0.27))
+        box(axis, positions[slots[index]], 0.22, 0.27, 0.18, label, colors[index], 10.5)
+        if index:
+            arrow(axis, (positions[slots[index - 1]] - PAD, 0.31),
+                  (positions[slots[index]] + 0.27 + PAD, 0.31))
+    arrow(axis, (positions[2] + 0.135, 0.58 - PAD), (positions[2] + 0.135, 0.40 + PAD))
     return figure, axis
 
 
@@ -277,14 +293,14 @@ def demo_figure() -> tuple[Figure, Axes]:
     box(axis, left, 0.61, width, 0.15, "Consulta manual\no tipo DNS não é feature", "blue", 10.5)
     box(axis, middle, 0.61, width, 0.15, "Classificação\ncheckpoint + P99", "purple", 10.5)
     box(axis, right, 0.61, width, 0.15, "Score + heatmap\nerros por atributo", "green", 10.5)
-    arrow(axis, (left + width, 0.685), (middle, 0.685))
-    arrow(axis, (middle + width, 0.685), (right, 0.685))
+    arrow(axis, (left + width + PAD, 0.685), (middle - PAD, 0.685))
+    arrow(axis, (middle + width + PAD, 0.685), (right - PAD, 0.685))
 
     box(axis, left, 0.31, width, 0.15, "Log normal\nconfirmado", "yellow", 10.5)
     box(axis, middle, 0.31, width, 0.15, "Fine-tuning\nsplit por domínio", "purple", 10.5)
     box(axis, right, 0.31, width, 0.15, "Novo model.pt\nbase preservado", "green", 10.5)
-    arrow(axis, (left + width, 0.385), (middle, 0.385))
-    arrow(axis, (middle + width, 0.385), (right, 0.385))
+    arrow(axis, (left + width + PAD, 0.385), (middle - PAD, 0.385))
+    arrow(axis, (middle + width + PAD, 0.385), (right - PAD, 0.385))
 
     box(
         axis, 0.13, 0.075, 0.74, 0.105,

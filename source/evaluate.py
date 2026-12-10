@@ -845,10 +845,13 @@ def plot_grouped_bars(
                  color=SYSTEM_COLORS.get(name))
     axis.set_xticks(np.arange(len(groups)), groups, rotation=20, ha="right")
     axis.set_ylabel(ylabel)
-    axis.set_ylim(0, 1.05)
+    # Escala pelo maior valor: com FPR perto de 5%, um eixo até 1 esconde as barras.
+    top = max((float(r[value_key]) for r in rows), default=1.0)
+    axis.set_ylim(0, 1.05 if top > 0.5 else max(top * 1.25, 0.01))
     axis.set_title(title)
     axis.grid(axis="y", alpha=0.25)
-    axis.legend(fontsize=8)
+    # Legenda abaixo do gráfico, para não cobrir as barras.
+    axis.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=len(series), frameon=False)
     savefig(figure, path)
 
 
