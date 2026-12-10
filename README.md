@@ -7,10 +7,16 @@ Davi dos Santos Passos · Aprendizado Profundo 2026.2, Unidade III · categoria
 *Autoencoders para Anomalias e Ruído*
 
 **[Demonstração no navegador](https://pessoa736.github.io/SixEyesDNS/)** ·
-[apresentação](doc/apresentacao.pdf) · [roteiro](doc/roteiro-apresentacao.md) ·
+**[apresentação interativa](https://pessoa736.github.io/SixEyesDNS/apresentacao/)** ·
+[apresentação em PDF](doc/apresentacao.pdf) · [roteiro](doc/roteiro-apresentacao.md) ·
 [requisitos](doc/info/Descricao_do_Trabalho.md) · [roadmap](roadmap.md)
 
 <!-- gerado:destaque -->
+> Os autoencoders de caracteres detectam **99,2%** (CharAE) e **98,1%** (HybridAE)
+> dos túneis do teste do dataset-v2, com **1,09%** e **0,55%** de falsos positivos; a
+> entropia de Shannon e o Isolation Forest ficam perto de **33%**. Treinado só com o
+> laboratório, porém, o CharAE marcava **99,95%** dos nomes reais como suspeitos; numa
+> prévia com nomes reais no treino (uma seed), caiu para **0,9%**.
 <!-- /gerado:destaque -->
 
 ## 1. Introdução
@@ -57,6 +63,11 @@ monta o dataset, [`source/real_names.py`](source/real_names.py), e as contagens 
 [`summary.json`](data/processed/v3/summary.json):
 
 <!-- gerado:dados-v3 -->
+| Split | Registros | Domínios únicos | Nomes reais | Túneis do laboratório | Túneis sob domínio real |
+|---|---:|---:|---:|---:|---:|
+| treino | 29.394 | 23.472 | 17.945 | 0 | 0 |
+| validação | 11.409 | 10.084 | 5.947 | 1.508 | 1.436 |
+| teste | 11.598 | 10.237 | 6.106 | 1.510 | 1.428 |
 <!-- /gerado:dados-v3 -->
 
 ### 2.2 Modelos e treino
@@ -88,9 +99,11 @@ Além de precisão, recall e ROC-AUC, o relatório mede:
   HybridAE.
 
 Código em [`source/robustness.py`](source/robustness.py) e
-[`source/report_figures.py`](source/report_figures.py). As tabelas deste README são
-geradas dos CSV de [`results/evaluation-v3`](results/evaluation-v3) por
-[`source/readme_blocks.py`](source/readme_blocks.py), e um teste falha se divergirem.
+[`source/report_figures.py`](source/report_figures.py). Por enquanto, as tabelas de
+resultados mostram o dataset-v2, de [`results/evaluation`](results/evaluation), e a
+prévia do v3; quando a avaliação do v3 terminar, `results/evaluation-v3` é gerado e
+[`source/readme_blocks.py`](source/readme_blocks.py) reescreve as tabelas a partir dos
+CSV, e um teste falha se divergirem.
 
 ### 2.4 Demonstração
 
@@ -114,9 +127,24 @@ do próprio ambiente continua na interface local, `./scripts/demo/gradio.sh`.
 ### 3.1 O primeiro modelo recusava o mundo real
 
 <!-- gerado:antes-depois -->
-<!-- /gerado:antes-depois -->
+Nomes reais tratados como normais, limiar P99 da validação de cada modelo
+([`external_check.csv`](results/evaluation/external_check.csv)):
 
-![Antes e depois](results/evaluation-v3/before-after.png)
+| Modelo, treinado só no laboratório | Top-2000 do Tranco marcados | Normais do teste marcados |
+|---|---:|---:|
+| CharAE v2 | 99,95% | 2,3% |
+| HybridAE v2 | 99,9% | 1,2% |
+| DenseAE v2 | 60,9% | 1,1% |
+
+Prévia não versionada, uma seed, split por marca (6.113 marcas nunca vistas no
+teste); os números do v3 com três seeds substituem esta tabela:
+
+| Sistema | FPR Tranco não visto | FPR top-1000 | Recall laboratório | Recall sob domínio real | Famosos aceitos |
+|---|---:|---:|---:|---:|---:|
+| CharAE v2, só laboratório | 99,9% | 100% | 0,990 | 1,000 | 0/20 |
+| Autoencoder mascarado, só laboratório | 97,8% | 93,4% | 0,950 | 1,000 | 0/20 |
+| **CharAE, laboratório + Tranco** | **0,9%** | **0,0%** | **0,949** | **0,987** | **20/20** |
+<!-- /gerado:antes-depois -->
 
 O CharAE do v2 tem um gargalo global: o nome inteiro vira um vetor de 16 números e
 volta. Treinado com cerca de 3.200 etiquetas fictícias, aprendeu moldes de nomes
@@ -128,19 +156,27 @@ dados. Só com o laboratório, a arquitetura nova continuou recusando mais de 90
 nomes reais; a rede antiga com nomes reais no treino resolveu. O v3 mantém as
 arquiteturas e troca os dados.
 
-![Domínios famosos](results/evaluation-v3/famous-domains.png)
+![Erro por caractere: normais × suspeitas](results/evaluation/explain-characters.png)
 
-![Erro por caractere](results/evaluation-v3/character-errors.png)
+### 3.2 Teste
 
-### 3.2 Teste do v3
-
-Teste do dataset-v3 por domínio único, limiar P99, intervalo de 95% entre
-colchetes:
+Limiar P99, escolhido nos normais da validação; o teste nunca escolhe limiar.
 
 <!-- gerado:tabela-v3 -->
+Enquanto a avaliação do v3 com três seeds não termina, a tabela mostra o teste do
+dataset-v2: 4.073 consultas, 37% suspeitas, por registro
+([`summary.md`](results/evaluation/summary.md)).
+
+| Sistema | Precisão | Recall | F1 | FPR | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Entropia de Shannon | 0,917 | 0,338 | 0,494 | 1,79% | 0,761 |
+| Isolation Forest | 0,894 | 0,323 | 0,474 | 2,26% | 0,812 |
+| DenseAE | 0,981 | 0,448 | 0,615 | 0,51% | 0,949 |
+| **CharAE** | 0,982 | **0,992** | **0,987** | 1,09% | **0,9997** |
+| **HybridAE** | **0,991** | 0,981 | 0,986 | **0,55%** | 0,9993 |
 <!-- /gerado:tabela-v3 -->
 
-![ROC e PR do v3](results/evaluation-v3/roc-pr-v3.png)
+![ROC e PR](results/evaluation/roc-pr.png)
 
 Os autoencoders de caracteres superam com folga os baselines: com o mesmo tipo de
 limiar, a entropia e o Isolation Forest deixam passar cerca de metade dos túneis ou
@@ -151,23 +187,22 @@ com as de um nome normal.
 
 ### 3.3 Operação
 
-![Distribuição dos scores](results/evaluation-v3/score-distributions-charae-v3.png)
+![Distribuição dos scores do CharAE](results/autoencoder-lexical/score-distributions.png)
 
-![Recall e FPR por limiar](results/evaluation-v3/operating-curve-charae-v3.png)
+O teste tem 37% de suspeitas, mas em tráfego real túneis são raros. Com o mesmo
+recall e FPR, a precisão esperada do HybridAE cai para **64%** quando 1% das
+consultas é túnel e para **15%** com 0,1%: a maioria dos alertas seria falsa, e por
+isso o score serve para priorizar análise humana
+([`prevalence.csv`](results/evaluation/prevalence.csv)).
 
-O limiar P99 fica no joelho da curva: descer o limiar quase não ganha recall e
-multiplica os falsos positivos em nomes reais. Em tráfego real, túneis são raros, e
-a figura abaixo mostra quantos alertas chegariam a um analista a cada 10 mil
-consultas e quantos deles seriam falsos.
-
-![Alertas por 10 mil consultas](results/evaluation-v3/alerts-per-10k.png)
+![Precisão esperada por prevalência](results/evaluation/prevalence.png)
 
 ## 4. Análise crítica
 
 - **Túneis curtos escapam.** Famílias que levam poucos caracteres por consulta,
   como `short`, ficam abaixo das demais; o nome isolado não carrega informação
   suficiente.
-  ![Recall por família](results/evaluation-v3/recall-by-family-charae-v3.png)
+  ![Recall por família](results/evaluation/recall-by-family.png)
 - **Nomes reais ainda sinalizados.** Os falsos positivos em nomes do Tranco são
   sobretudo punycode `xn--`, rótulos longos de palavras coladas e nomes com cara de
   hash, que de fato se parecem com payloads.
@@ -194,6 +229,166 @@ consultas e quantos deles seriam falsos.
 ## Todas as figuras
 
 <!-- gerado:galeria -->
+<details>
+<summary><strong>Projeto</strong></summary>
+
+**Pipeline: laboratório, nomes reais, treino, avaliação e demo** · `doc/figures/pipeline.png`
+
+![Pipeline: laboratório, nomes reais, treino, avaliação e demo](doc/figures/pipeline.png)
+
+**Arquiteturas: DenseAE, CharAE e HybridAE** · `doc/figures/architectures.png`
+
+![Arquiteturas: DenseAE, CharAE e HybridAE](doc/figures/architectures.png)
+
+**Fluxo de treino e calibração do limiar** · `doc/figures/training.png`
+
+![Fluxo de treino e calibração do limiar](doc/figures/training.png)
+
+**Fluxo da demonstração e da adaptação (fine-tuning)** · `doc/figures/demo.png`
+
+![Fluxo da demonstração e da adaptação (fine-tuning)](doc/figures/demo.png)
+
+**Demo estática no navegador (GitHub Pages)** · `doc/figures/demo-web.png`
+
+![Demo estática no navegador (GitHub Pages)](doc/figures/demo-web.png)
+
+**Fases do projeto** · `doc/figures/roadmap.png`
+
+![Fases do projeto](doc/figures/roadmap.png)
+
+</details>
+<details>
+<summary><strong>Avaliação padrão</strong></summary>
+
+**Curvas ROC e PR de todos os sistemas (avaliação padrão)** · `results/evaluation/roc-pr.png`
+
+![Curvas ROC e PR de todos os sistemas (avaliação padrão)](results/evaluation/roc-pr.png)
+
+**Matrizes de confusão de todos os sistemas** · `results/evaluation/confusion-matrices.png`
+
+![Matrizes de confusão de todos os sistemas](results/evaluation/confusion-matrices.png)
+
+**Precisão esperada por prevalência** · `results/evaluation/prevalence.png`
+
+![Precisão esperada por prevalência](results/evaluation/prevalence.png)
+
+**FPR por perfil de normal** · `results/evaluation/fpr-by-profile.png`
+
+![FPR por perfil de normal](results/evaluation/fpr-by-profile.png)
+
+**Recall por família de túnel** · `results/evaluation/recall-by-family.png`
+
+![Recall por família de túnel](results/evaluation/recall-by-family.png)
+
+**Família fora da calibração (leave-one-family-out)** · `results/evaluation/lofo.png`
+
+![Família fora da calibração (leave-one-family-out)](results/evaluation/lofo.png)
+
+**Explicabilidade por atributo** · `results/evaluation/explain-attributes.png`
+
+![Explicabilidade por atributo](results/evaluation/explain-attributes.png)
+
+**Explicabilidade por caractere** · `results/evaluation/explain-characters.png`
+
+![Explicabilidade por caractere](results/evaluation/explain-characters.png)
+
+</details>
+<details>
+<summary><strong>Treino do CharAE</strong></summary>
+
+**CharAE: perdas de treino e validação, com a melhor época** · `results/autoencoder-lexical/losses.png`
+
+![CharAE: perdas de treino e validação, com a melhor época](results/autoencoder-lexical/losses.png)
+
+**CharAE: métricas de validação e teste no limiar P99** · `results/autoencoder-lexical/metrics.png`
+
+![CharAE: métricas de validação e teste no limiar P99](results/autoencoder-lexical/metrics.png)
+
+**CharAE: matrizes de confusão da validação e do teste** · `results/autoencoder-lexical/confusion-matrices.png`
+
+![CharAE: matrizes de confusão da validação e do teste](results/autoencoder-lexical/confusion-matrices.png)
+
+**CharAE: distribuição dos scores com o limiar** · `results/autoencoder-lexical/score-distributions.png`
+
+![CharAE: distribuição dos scores com o limiar](results/autoencoder-lexical/score-distributions.png)
+
+**CharAE: espaço latente projetado em 2D** · `results/autoencoder-lexical/latent-space.png`
+
+![CharAE: espaço latente projetado em 2D](results/autoencoder-lexical/latent-space.png)
+
+**CharAE: exemplos do teste com o erro de reconstrução** · `results/autoencoder-lexical/test-samples.png`
+
+![CharAE: exemplos do teste com o erro de reconstrução](results/autoencoder-lexical/test-samples.png)
+
+**CharAE: mais exemplos do teste** · `results/autoencoder-lexical/test-samples-2.png`
+
+![CharAE: mais exemplos do teste](results/autoencoder-lexical/test-samples-2.png)
+
+</details>
+<details>
+<summary><strong>Treino do HybridAE</strong></summary>
+
+**HybridAE: perdas de treino e validação, com a melhor época** · `results/autoencoder-hybrid/losses.png`
+
+![HybridAE: perdas de treino e validação, com a melhor época](results/autoencoder-hybrid/losses.png)
+
+**HybridAE: métricas de validação e teste no limiar P99** · `results/autoencoder-hybrid/metrics.png`
+
+![HybridAE: métricas de validação e teste no limiar P99](results/autoencoder-hybrid/metrics.png)
+
+**HybridAE: matrizes de confusão da validação e do teste** · `results/autoencoder-hybrid/confusion-matrices.png`
+
+![HybridAE: matrizes de confusão da validação e do teste](results/autoencoder-hybrid/confusion-matrices.png)
+
+**HybridAE: distribuição dos scores com o limiar** · `results/autoencoder-hybrid/score-distributions.png`
+
+![HybridAE: distribuição dos scores com o limiar](results/autoencoder-hybrid/score-distributions.png)
+
+**HybridAE: espaço latente projetado em 2D** · `results/autoencoder-hybrid/latent-space.png`
+
+![HybridAE: espaço latente projetado em 2D](results/autoencoder-hybrid/latent-space.png)
+
+**HybridAE: exemplos do teste com o erro de reconstrução** · `results/autoencoder-hybrid/test-samples.png`
+
+![HybridAE: exemplos do teste com o erro de reconstrução](results/autoencoder-hybrid/test-samples.png)
+
+**HybridAE: mais exemplos do teste** · `results/autoencoder-hybrid/test-samples-2.png`
+
+![HybridAE: mais exemplos do teste](results/autoencoder-hybrid/test-samples-2.png)
+
+</details>
+<details>
+<summary><strong>Treino do DenseAE</strong></summary>
+
+**DenseAE: perdas de treino e validação, com a melhor época** · `results/autoencoder-semantic/losses.png`
+
+![DenseAE: perdas de treino e validação, com a melhor época](results/autoencoder-semantic/losses.png)
+
+**DenseAE: métricas de validação e teste no limiar P99** · `results/autoencoder-semantic/metrics.png`
+
+![DenseAE: métricas de validação e teste no limiar P99](results/autoencoder-semantic/metrics.png)
+
+**DenseAE: matrizes de confusão da validação e do teste** · `results/autoencoder-semantic/confusion-matrices.png`
+
+![DenseAE: matrizes de confusão da validação e do teste](results/autoencoder-semantic/confusion-matrices.png)
+
+**DenseAE: distribuição dos scores com o limiar** · `results/autoencoder-semantic/score-distributions.png`
+
+![DenseAE: distribuição dos scores com o limiar](results/autoencoder-semantic/score-distributions.png)
+
+**DenseAE: espaço latente projetado em 2D** · `results/autoencoder-semantic/latent-space.png`
+
+![DenseAE: espaço latente projetado em 2D](results/autoencoder-semantic/latent-space.png)
+
+**DenseAE: exemplos do teste com o erro de reconstrução** · `results/autoencoder-semantic/test-samples.png`
+
+![DenseAE: exemplos do teste com o erro de reconstrução](results/autoencoder-semantic/test-samples.png)
+
+**DenseAE: mais exemplos do teste** · `results/autoencoder-semantic/test-samples-2.png`
+
+![DenseAE: mais exemplos do teste](results/autoencoder-semantic/test-samples-2.png)
+
+</details>
 <!-- /gerado:galeria -->
 
 ## Como reproduzir
@@ -228,6 +423,12 @@ Tráfego do laboratório apenas local, sintético e `.test`; nenhuma exfiltraç�
 Sem credenciais, dados pessoais nem listas de terceiros no Git: o Tranco fica fora.
 Logs DNS são sensíveis, por isso a demonstração os lê só no navegador, e o score
 não autoriza bloqueio automático.
+
+## Uso de IA
+
+O projeto foi feito com auxílio de modelos de IA: GLM 5.3 Flash e Kimi K3.1 Pro
+(via NVIDIA NIM); Kimi K3, ChatGPT Terra 6 e ChatGPT Sol 6 (via GitHub Copilot, no
+início do projeto); todo o resto com Claude Opus 5.5 (xhigh), da Anthropic.
 
 ## Referências
 
